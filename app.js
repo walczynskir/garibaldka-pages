@@ -254,7 +254,7 @@
       save();
     }
     render();
-    if (oldWinner === null && winner === human) GameVictory(true, winnerLabel());
+    if (oldWinner === null && winner === human) GameVictory(true, winnerLabel(), get('tableau'));
     if (computerMove) showComputerMove(computerMove);
     if (!wasWaitingForStop && waitingForStopAcknowledgment()) get('acknowledge-stop').focus({ preventScroll: true });
     scheduleComputer();
