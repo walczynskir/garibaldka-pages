@@ -367,6 +367,8 @@
       () => engine.resolveChallenge(state, human, index), human), { record: true });
   }
 
+  document.addEventListener('gc-welcome-open', () => clearTimeout(computerTimer));
+  document.addEventListener('gc-welcome-close', scheduleComputer);
   function scheduleComputer() {
     clearTimeout(computerTimer);
     stopReady = false;
