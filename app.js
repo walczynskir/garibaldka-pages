@@ -536,9 +536,11 @@
     const active = state.turn === index;
     const blocked = !humanCanPlay();
     const title = document.createElement('h2');
-    title.textContent = messages()[index];
+    const name = document.createElement('span');
+    name.className = 'gc-player-name';
+    name.textContent = messages()[index];
+    title.append(name);
     target.classList.toggle('current-side', active && !finished() && !state.pending);
-    title.classList.toggle('active-player', active);
     target.replaceChildren(title);
     for (const [group, text] of [['reserve', 1], ['stock', 2], ['waste', 3]]) {
       const wrap = document.createElement('div');
@@ -572,6 +574,7 @@
         if (coveredFaces.length) {
           reserveFaces = document.createElement('div');
           reserveFaces.className = 'reserve-faces';
+          reserveFaces.style.setProperty('--reserve-cover-count', coveredFaces.length);
           for (const card of coveredFaces) reserveFaces.append(cardNode(card));
         }
       }
@@ -581,7 +584,7 @@
     }
     const actions = document.createElement('div');
     actions.className = 'personal-actions';
-    if (active && index === human) {
+    if (active && index === human && (!acknowledge || acknowledge.hidden)) {
       const end = button(label(8), () => update(() => applyAction({ type: 'end' }), { record: true }), 'end');
       end.disabled = blocked || (!player.drawn.length && Boolean(player.stock.length || player.waste.length));
       actions.append(end);
@@ -832,7 +835,6 @@
     get('kingsOnly-note').textContent += ' ' + immediateRuleLabels[prefs.language];
 
     const full = document.body.classList.contains('table-only');
-    get('rotate-hint').textContent = rotateHintStrings[prefs.language] ?? rotateHintStrings.en;
     get('fullscreen').setAttribute('aria-pressed', full);
     get('fullscreen').setAttribute('aria-label', label(full ? 19 : 18));
     get('fullscreen').querySelector('.fullscreen-label').textContent = label(full ? 19 : 18);
@@ -1058,7 +1060,7 @@
         orientationLocked = true;
         if (!document.body.classList.contains('table-only')) unlockOrientation();
       }
-    } catch { /* The expanded table and the rotate hint also work without native fullscreen. */ }
+    } catch { /* The expanded table also works without native fullscreen. */ }
   };
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement) {

@@ -233,16 +233,3 @@ const drawnFirstStrings = {
   it: 'Dopo aver scoperto una carta dal mazzo, giocala per prima o scartala per terminare il turno.',
   uk: 'Відкривши карту з колоди, зіграйте її першою або відкладіть у скид, щоб завершити хід.'
 };
-
-const rotateHintStrings = {
-  pl: 'Obróć telefon, aby zobaczyć szerszy stół.',
-  en: 'Rotate your phone to see a wider table.',
-  es: 'Gira el teléfono para ver una mesa más ancha.',
-  de: 'Drehe dein Handy, um mehr vom Tisch zu sehen.',
-  'zh-Hans': '旋转手机以查看更多桌面空间。',
-  hi: 'चौड़ी मेज़ देखने के लिए फ़ोन घुमाएँ।',
-  fr: 'Tournez votre téléphone pour élargir la table.',
-  ar: 'أدر هاتفك لعرض طاولة أعرض.',
-  it: 'Ruota il telefono per vedere un tavolo più ampio.',
-  uk: 'Поверніть телефон, щоб побачити ширший стіл.'
-};

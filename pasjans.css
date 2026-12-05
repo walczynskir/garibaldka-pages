@@ -5,9 +5,6 @@
   --board-gap: clamp(4px, 1vw, 14px);
   gap: var(--board-gap);
   align-items: center;
-  background: var(--wash);
-  border-radius: var(--radius);
-  padding: clamp(4px, 1vw, 14px);
 }
 .solitaire .game { padding: clamp(5px, 2vw, 20px); }
 .card-rows, .goals { display: grid; gap: 8px; }
@@ -45,7 +42,6 @@ button.playing-card.selected { background: var(--wash); }
 button.playing-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
 .supply > div { display: grid; justify-items: center; gap: 3px; }
 .supply button { min-height: 44px; }
-#status { min-height: 1.55em; margin-block-end: 0; }
 @media (max-width: 520px) {
   .playing-card, button.playing-card:not(.tile) { font-size: 12px; }
 }
@@ -139,7 +135,7 @@ body.large .playing-card {
   justify-content: end;
 }
 /* The exposed strip in a fanned row must also fit two-digit ranks. */
-.solitaire-board .card-row:has(.covered) .playing-card {
+.solitaire-board .card-row .playing-card.covered {
   --face-fit: max(1px, calc((min(var(--spread), (100cqi - var(--card-width)) / var(--covered-count)) - 2px) * .76));
 }
 .solitaire-board .card-row .playing-card:has(.card-rank):not(.tile) { padding-inline: 1px; }
@@ -150,35 +146,4 @@ body.large .playing-card {
     padding-block: 3px 1px;
     line-height: 0.9;
   }
-}
-
-.table-only > :is(header, footer) { display: none; }
-.table-only .solitaire {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  overflow: auto;
-  max-width: none;
-  margin: 0;
-  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
-    max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  background: var(--bg);
-}
-.table-only .game-toolbar,
-.table-only .game-tools {
-  justify-content: center;
-}
-.table-only .game-tools {
-  flex-wrap: wrap;
-  margin-inline-start: 0;
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  .table-only .solitaire-board {
-    --card-width: clamp(23px, 7.5vh, 38px);
-    padding: 4px;
-  }
-  .table-only .card-rows, .table-only .goals { row-gap: 4px; }
-  .table-only .game-toolbar { margin-block-end: 4px; }
-  .table-only .supply { margin-block-start: 4px; }
-  .table-only #status { margin-block-start: 4px; }
 }

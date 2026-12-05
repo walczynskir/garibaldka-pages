@@ -46,18 +46,6 @@
   color: var(--muted);
   opacity: 1;
 }
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) .game,
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) .solitaire-board {
-  background-color: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) .playing-card.empty,
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) .stock-card:not(.has-stock) {
-  border-color: #e5ead6;
-  color: #f5f5ec;
-}
-
 :root[data-theme="classic"] {
   --bg: #e7eee5;
   --paper: #f7f5eb;
@@ -72,64 +60,7 @@
 [data-theme="classic"] .table-only .solitaire {
   background: var(--classic-felt);
 }
-[data-theme="classic"] .solitaire-board {
-  background-color: transparent;
-}
-[data-theme="classic"] .supply-count {
-  border-color: #e0ebdc;
-}
-[data-theme="classic"] .playing-card.empty,
-[data-theme="classic"] .stock-card:not(.has-stock) {
-  border-color: #dbe9da;
-  color: #f7f5eb;
-}
 [data-theme="classic"] .solitaire .playing-card.red { color: #b22132; }
-[data-theme="classic"] .solitaire .playing-card:focus-visible {
-  outline-color: #fff4bd;
-  outline-offset: 2px;
-}
-
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"], [data-theme="classic"]) :is(.supply, #move-log) {
-  background-color: color-mix(in srgb, var(--paper) 88%, transparent);
-}
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"], [data-theme="classic"]) body:not(.table-only) :is(#opponent, #supply) {
-  max-inline-size: 23em;
-  margin-inline: auto;
-}
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"], [data-theme="classic"]) #move-log {
-  inline-size: fit-content;
-  max-inline-size: min(100%, 29em);
-  margin-inline: auto;
-  padding: .25em .75em;
-  border-radius: var(--radius);
-}
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"], [data-theme="classic"]) #move-log summary {
-  min-block-size: 44px;
-  align-content: center;
-}
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"], [data-theme="classic"]) .supply .playing-card.empty {
-  border-color: var(--muted);
-  color: var(--ink);
-}
-
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"], [data-theme="classic"]) #status {
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  margin-inline: auto;
-  padding: .3em .75em;
-  border-width: 1px;
-  background-color: color-mix(in srgb, var(--paper) 88%, transparent);
-}
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"], [data-theme="classic"]) :is(#acknowledge-stop:not([hidden]), #supply [data-focus="allow"]) {
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  min-block-size: 44px;
-  margin: .4em auto 0;
-  padding: .25em .85em;
-  background-color: color-mix(in srgb, var(--paper) 88%, transparent);
-  color: var(--accent);
-  border-color: var(--accent);
-}
 
 @media (min-width: 601px) and (min-height: 521px) {
   .tangerine-grove-theme body:not(.table-only) {
@@ -169,25 +100,14 @@
   [data-scenic-reward="copper"] body:not(.table-only) {
     background: #3a241d;
   }
-  [data-scenic-reward="copper"] body:not(.table-only) .solitaire {
-    padding-block-start: clamp(28px, 10vw, 52px);
-  }
   [data-scenic-reward="starry-sky"] body:not(.table-only) .solitaire {
     background: url("andromeda-portrait.webp") center top / 100% auto no-repeat var(--bg);
   }
 }
 
-[data-scenic-reward="copper"] body > header,
-[data-scenic-reward="copper"] #rotate-hint {
+[data-scenic-reward="copper"] body > header {
   background-color: var(--paper);
   color: var(--ink);
-}
-[data-scenic-reward="copper"] #rotate-hint {
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-  padding-inline: .75em;
-  border-radius: var(--radius);
 }
 @media (min-width: 601px) {
   [data-scenic-reward="copper"] body:not(.table-only) {
