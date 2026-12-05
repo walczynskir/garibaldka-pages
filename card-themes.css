@@ -38,16 +38,8 @@
 :is(.garden-theme, [data-theme="tropics"], [data-theme="beach"]) body > header {
   background-color: color-mix(in srgb, var(--paper) 92%, transparent);
 }
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) .game-toolbar button:not(.primary):not(:disabled) {
-  background-color: var(--paper);
-}
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) .game-toolbar button:disabled {
-  background-color: var(--paper);
-  color: var(--muted);
-  opacity: 1;
-}
 :root[data-theme="classic"] {
-  --bg: #e7eee5;
+  --bg: #ecf0e5;
   --paper: #f7f5eb;
   --ink: #182d20;
   --muted: #496151;
@@ -56,8 +48,7 @@
   --wash: #deebdd;
   --classic-felt: radial-gradient(ellipse at 50% 38%, #287846, #125032 78%);
 }
-[data-theme="classic"] .solitaire > .game,
-[data-theme="classic"] .table-only .solitaire {
+[data-theme="classic"] .solitaire > .game {
   background: var(--classic-felt);
 }
 [data-theme="classic"] .solitaire .playing-card.red { color: #b22132; }

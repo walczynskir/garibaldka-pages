@@ -386,6 +386,6 @@ html[dir="rtl"] .eyebrow{letter-spacing:normal}
   }
 }
 
-:is([data-theme="ink"], [data-theme="porcelain"]) :is(header, .game-toolbar) :is(button:not(.primary), select):not(:disabled) {
+:is([data-theme="ink"], [data-theme="porcelain"]) header :is(button:not(.primary), select):not(:disabled) {
   border-color: var(--palette-control-line);
 }
