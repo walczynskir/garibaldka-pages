@@ -1,8 +1,5 @@
 /* Games Chest single-row toolbar, with the button styling used in Kierki. */
 .solitaire .game-toolbar {
-  --toolbar-paper: var(--palette-paper, var(--paper));
-  --toolbar-line: var(--palette-line, var(--line));
-  --toolbar-ink: var(--palette-ink, var(--ink));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -10,13 +7,6 @@
   gap: 8px;
   direction: ltr;
 }
-[data-theme="classic"] .solitaire .game-toolbar {
-  --toolbar-paper: #faf7ec;
-  --toolbar-line: #aebcaf;
-  --toolbar-ink: #20362d;
-}
-.garden-theme .solitaire .game-toolbar { --toolbar-paper: #dee9d7; }
-
 .solitaire .game-toolbar .game-tools {
   display: flex;
   align-items: center;
@@ -39,9 +29,9 @@
   white-space: nowrap;
 }
 .solitaire .game-toolbar .game-tools button {
-  color: var(--toolbar-ink);
-  background: var(--toolbar-paper);
-  border-color: var(--toolbar-line);
+  color: var(--control-ink);
+  background: var(--control-paper);
+  border-color: var(--control-line);
   font-weight: 400;
 }
 .solitaire .game-toolbar button.shared-settings-button {

@@ -1,3 +1,10 @@
+#my-progress {
+  --paper: var(--control-paper);
+  --ink: var(--control-ink);
+  --muted: var(--control-muted);
+  --wash: var(--control-wash);
+}
+
 /* Progress summary follows the flat metric rows in Domino. */
 #statistics {
   inline-size: min(460px, calc(100% - 24px));

@@ -1,4 +1,23 @@
 /* Card themes from Eight Aces 1.0.2, with Garibaldka table labels. */
+/* Use Kierki's control palette in the header, progress bar and game toolbar. */
+:root {
+  --control-paper: var(--palette-paper, var(--paper));
+  --control-line: var(--palette-line, var(--line));
+  --control-ink: var(--palette-ink, var(--ink));
+  --control-muted: var(--palette-muted, #4a5b53);
+  --control-wash: var(--palette-wash, #e8eee2);
+}
+:root[data-theme="classic"] {
+  --control-paper: #faf7ec;
+  --control-line: #aebcaf;
+  --control-ink: #20362d;
+}
+:root.garden-theme {
+  --control-paper: #dee9d7;
+  --control-wash: #cfdfc5;
+  --gc-theme-header-bg: var(--control-paper);
+}
+
 .garden-theme {
   --scenic-background: linear-gradient(#17251738, #17251738), url("garden.webp") center / cover no-repeat;
   background-color: var(--bg);
@@ -34,8 +53,7 @@
 :is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) .table-only .solitaire {
   background: var(--scenic-background) var(--bg);
 }
-:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) body > footer,
-:is(.garden-theme, [data-theme="tropics"], [data-theme="beach"]) body > header {
+:is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) body > footer {
   background-color: color-mix(in srgb, var(--paper) 92%, transparent);
 }
 :root[data-theme="classic"] {
@@ -96,10 +114,6 @@
   }
 }
 
-[data-scenic-reward="copper"] body > header {
-  background-color: var(--paper);
-  color: var(--ink);
-}
 @media (min-width: 601px) {
   [data-scenic-reward="copper"] body:not(.table-only) {
     background-attachment: fixed;
