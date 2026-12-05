@@ -74,58 +74,19 @@
     render();
   }
   function openGallery() {
-    const [title, achievementsTitle, close, , winsLabel, lockedLabel, activeLabel] = galleryLabels();
-    get('gallery-title').textContent = title;
-    get('gallery-rewards-title').textContent = achievementsTitle;
-    get('gallery-close').textContent = close;
-    const ordinary = get('gallery-ordinary');
-    const achievement = get('gallery-rewards');
-    ordinary.replaceChildren();
-    achievement.replaceChildren();
-    const galleryThemes = Object.keys(themes)
-      .sort((left, right) => (rewards[left] ?? 0) - (rewards[right] ?? 0));
-    for (const value of galleryThemes) {
-      const item = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.disabled = locked(value);
-      if (prefs.theme === value) button.setAttribute('aria-current', 'true');
-      const thumbnail = document.createElement('span');
-      thumbnail.className = 'theme-thumbnail';
-      thumbnail.dataset.themePreview = value;
-      thumbnail.setAttribute('aria-hidden', 'true');
-      const frame = document.createElement('iframe');
-      frame.src = '?' + new URLSearchParams({ miniatura: value, jezyk: prefs.language });
-      frame.title = themeName(value);
-      frame.setAttribute('scrolling', 'no');
-      frame.tabIndex = -1;
-      frame.loading = 'lazy';
-      frame.inert = true;
-      frame.setAttribute('sandbox', 'allow-scripts');
-      thumbnail.append(frame);
-      button.append(thumbnail);
-      const name = document.createElement('strong');
-      name.textContent = themeName(value);
-      button.append(name);
-      if (rewards[value] || prefs.theme === value) {
-        const details = document.createElement('small');
-        const threshold = rewards[value];
-        details.textContent = threshold
-          ? Math.min(wins, threshold) + '/' + threshold + ' ' + winsLabel
-          : activeLabel;
-        if (button.disabled) details.textContent += ' · ' + lockedLabel;
-        button.append(details);
-      }
-      button.onclick = () => {
-        gallery.close();
-        applyTheme(value);
-      };
-      item.append(button);
-      (rewards[value] ? achievement : ordinary).append(item);
-    }
-    gallery.showModal();
-    scheduleComputer();
+    clearTimeout(computerTimer);
+    const winsLabel = galleryLabels()[4];
+    GamesChestThemeGallery.open(gallery, {
+      entries: Object.keys(themes).map(id => ({
+        id, label: themeName(id), available: !locked(id),
+        reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
+      })),
+      featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame('?' + new URLSearchParams({ miniatura: id, jezyk: prefs.language }), label, true),
+      choose: applyTheme, onClose: scheduleComputer
+    });
   }
+
   const requestedThumbnail = params.get('miniatura');
   const thumbnailTheme = Object.hasOwn(themes, requestedThumbnail) ? requestedThumbnail : null;
   function read(key) {
@@ -927,12 +888,7 @@
       applyTheme(value);
     }
   };
-  gallery.addEventListener('close', () => {
-    get('gallery-ordinary').replaceChildren();
-    get('gallery-rewards').replaceChildren();
-    themeSelect.focus();
-    scheduleComputer();
-  });
+
   for (const name of ['language','large','strict','kingsOnly','showUndo','showCounts','showMoveLog','animationSpeed','showTargets','lockDrawn','distinguishDecks','stopWindow','difficulty','falseStopPenalty','reservePriority']) {
     const node = get(name);
     const checkbox = node.type === 'checkbox';
