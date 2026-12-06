@@ -1,4 +1,5 @@
 (() => {
+  const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
   try { GaribaldkaBackup.recover(localStorage); } catch { backupRecoveryFailed = true; }
   const engine = GaribaldkaEngine;
@@ -72,18 +73,6 @@
     save();
     render();
   }
-  const previewRows = (() => {
-    const face = (rank, suit) => ({ rank, suit });
-    return [
-      [{ role: 'stock', cards: [{ back: 'primary' }] }, { role: 'reserve', cards: [face('K', 'spades')] },
-        { role: 'foundation', cards: [face('A', 'hearts')] }, { role: 'foundation', cards: [] },
-        { role: 'reserve', cards: [face('Q', 'diamonds')] }, { role: 'stock', cards: [{ back: 'secondary' }] }],
-      [{ role: 'column', cards: [face('9', 'clubs'), face('8', 'diamonds')] },
-        { role: 'column', cards: [face('7', 'hearts')] }, { role: 'foundation', cards: [face('A', 'clubs')] },
-        { role: 'foundation', cards: [face('2', 'spades')] }, { role: 'column', cards: [face('J', 'hearts')] },
-        { role: 'column', cards: [face('10', 'diamonds'), face('9', 'spades')] }]
-    ];
-  })();
   function openGallery() {
     clearTimeout(computerTimer);
     const winsLabel = galleryLabels()[4];
@@ -93,9 +82,7 @@
         reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
       })),
       featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
-      preview: ({ id, label }) => GamesChestThemeGallery.tableau({
-        palette: paletteFor(id), scenery: id === 'night-sky' ? 'navy' : id, rows: previewRows, label
-      }),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.11.8`, label),
       choose: applyTheme, onClose: scheduleComputer
     });
   }
@@ -153,9 +140,7 @@
   const label = index => (garibaldkaStrings[prefs.language] ?? garibaldkaStrings.en)[index];
   const tr = text => i18n.text(text, prefs.language);
   const stopActionLabel = () => (settingsGroupStrings[prefs.language] ?? settingsGroupStrings.en).stop;
-  const suits = ['♠', '♥', '♣', '♦'];
-  const face = card => ['A','2','3','4','5','6','7','8','9','10','J','Q','K'][engine.rank(card) - 1] +
-    suits[engine.suit(card)];
+  const face = boardView.cardName;
   let unlockedThemes = read('garibaldka.unlocks.v1') ?? [];
   const locked = theme => !unlockedThemes.includes(theme) && wins < (rewards[theme] ?? 0);
 
@@ -471,24 +456,11 @@
       card = pile.group === 'reserve' ? engine.visibleReserve(state, pile.index).at(-2) : undefined;
       count--;
     }
-    const node = pile ? button('', event => choose(pile, event.detail > 0), key(pile)) : document.createElement('span');
-    node.className = 'playing-card';
+    const control = pile ? button('', event => choose(pile, event.detail > 0), key(pile)) : undefined;
+    const node = boardView.card(card, control);
     node.classList.toggle('stop-preview', Boolean(preview));
     node.classList.toggle('stop-preview-source', Boolean(source));
     node.classList.toggle('stacked', count > 1);
-    if (card === undefined) {
-      node.textContent = '·';
-      node.classList.add('empty');
-
-    } else {
-      for (const [className, text] of [['card-rank', face(card).slice(0, -1)], ['card-suit', face(card).slice(-1)]]) {
-        const part = document.createElement('span');
-        part.className = className;
-        part.textContent = text;
-        node.append(part);
-      }
-      node.classList.toggle('red', engine.color(card) === 'red');
-    }
     if (pile) {
       const active = selected && key(selected) === key(pile);
       node.setAttribute('aria-pressed', Boolean(active));
@@ -503,61 +475,32 @@
   function board() {
     const pending = state.turn === computer ? state.pending?.action : null;
     const incomingRow = pending?.type === 'move' && pending.to.group === 'rows' ? pending.to.index : -1;
-    const makeRows = (start, side) => {
-      const column = document.createElement('div');
-      column.className = 'card-rows ' + side;
-      for (let index = start; index < start + 4; index++) {
-        const pile = ref('rows', index);
-        const cards = pileCards(pile);
-        const row = document.createElement('div');
-        row.className = 'card-row';
-        const coveredCards = index === incomingRow ? cards : cards.slice(0, -1);
-        row.style.setProperty('--covered-count', Math.max(1, coveredCards.length));
-        for (const card of coveredCards) {
-          const covered = cardNode(card);
-          covered.classList.add('covered');
-          row.append(covered);
-        }
-        row.append(cardNode(cards.at(-1), label(4) + ' ' + (index + 1), pile));
-        column.append(row);
-      }
-      return column;
-    };
-    const goals = document.createElement('div');
-    goals.className = 'goals';
-    state.goals.forEach((cards, index) =>
-      goals.append(cardNode(cards.at(-1), label(5) + ' ' + (index + 1), ref('goals', index))));
-    get('tableau').replaceChildren(makeRows(0, 'left-rows'), goals, makeRows(4, 'right-rows'));
+    boardView.tableau(get('tableau'), { rows: state.rows, goals: state.goals, incomingRow }, (card, target, covered) => {
+      if (covered) return cardNode(card);
+      const name = label(target.group === 'rows' ? 4 : 5) + ' ' + (target.index + 1);
+      return cardNode(card, name, target);
+    });
   }
 
   function personal(target, index, acknowledge) {
     const player = state.players[index];
     const active = state.turn === index;
     const blocked = !humanCanPlay();
-    const title = document.createElement('h2');
-    const name = document.createElement('span');
-    name.className = 'gc-player-name';
-    name.textContent = messages()[index];
-    title.append(name);
     target.classList.toggle('current-side', active && !finished() && !state.pending);
-    target.replaceChildren(title);
-    for (const [group, text] of [['reserve', 1], ['stock', 2], ['waste', 3]]) {
-      const wrap = document.createElement('div');
-      const caption = document.createElement('span');
+    const piles = [['reserve', 1], ['stock', 2], ['waste', 3]].map(([group, text]) => {
       const count = player[group].length + (group === 'stock' ? player.drawn.length : 0);
-      caption.textContent = label(text) + (prefs.showCounts ? ' · ' + count : '');
+      const caption = label(text) + (prefs.showCounts ? ' · ' + count : '');
       let node;
       let reserveFaces;
       if (group === 'stock' && !player.drawn.length) {
         const nextCard = player.stock.at(-1);
         node = button('·', () => update(() => applyAction({ type: 'draw' }), { selectDrawn: true, record: true }), 'draw' + index);
-        node.className = 'playing-card stock-card' + (nextCard !== undefined ? ' has-stock' : '');
-        node.classList.toggle('second-deck-back', prefs.distinguishDecks && nextCard >= 52);
+        boardView.stockFace(node, { available: nextCard !== undefined, secondary: prefs.distinguishDecks && nextCard >= 52 });
         node.disabled = !active || blocked || (nextCard === undefined && !player.waste.length);
-        node.setAttribute('aria-label', label(7) + ' · ' + caption.textContent);
+        node.setAttribute('aria-label', label(7) + ' · ' + caption);
       } else {
         const actual = group === 'stock' ? 'drawn' : group;
-        node = cardNode(player[actual].at(-1), caption.textContent, ref(actual, index), count);
+        node = cardNode(player[actual].at(-1), caption, ref(actual, index), count);
         const previewSource = node.classList.contains('stop-preview-source');
         const visible = actual === 'reserve' ? engine.visibleReserve(state, index) : [];
         if (actual === 'drawn' || (actual === 'reserve' && previewSource && visible.length < 2)) {
@@ -566,7 +509,7 @@
           if (previewSource && nextCard !== undefined) {
             node.classList.remove('empty', 'stacked');
             node.classList.add('stock-card', 'has-stock');
-            node.setAttribute('aria-label', caption.textContent);
+            node.setAttribute('aria-label', caption);
           }
         }
         const coveredFaces = node.classList.contains('stop-preview') ? visible : visible.slice(0, previewSource ? -2 : -1);
@@ -577,10 +520,9 @@
           for (const card of coveredFaces) reserveFaces.append(cardNode(card));
         }
       }
-      wrap.append(node, caption);
-      if (reserveFaces) wrap.append(reserveFaces);
-      target.append(wrap);
-    }
+      return { element: node, caption, covered: reserveFaces };
+    });
+    boardView.playerPiles(target, messages()[index], piles);
     const actions = document.createElement('div');
     actions.className = 'personal-actions';
     if (active && index === human && (!acknowledge || acknowledge.hidden)) {
