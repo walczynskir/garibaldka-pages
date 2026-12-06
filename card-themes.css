@@ -19,12 +19,12 @@
 }
 
 .garden-theme {
-  --scenic-background: linear-gradient(#17251738, #17251738), url("garden.webp") center / cover no-repeat;
+  --scenic-background: linear-gradient(#17251738, #17251738), url("vendor/games-chest-ui/garden.webp") center / cover no-repeat;
   background-color: var(--bg);
 }
 .tangerine-grove-theme {
   --grove-shade: linear-gradient(#19240d22, #19240d44);
-  --scenic-background: var(--grove-shade), url("orange-grove.webp") center 44% / cover no-repeat;
+  --scenic-background: var(--grove-shade), url("vendor/games-chest-ui/orange-grove.webp") center 44% / cover no-repeat;
 }
 :root[data-theme="tropics"] {
   --bg: #e4edf0;
@@ -34,7 +34,7 @@
   --accent: #184e77;
   --line: #9eb6bf;
   --wash: #dcebef;
-  --scenic-background: linear-gradient(#12304b30, #0d354230), url("tropics.webp") center / cover no-repeat;
+  --scenic-background: linear-gradient(#12304b30, #0d354230), url("vendor/games-chest-ui/tropics.webp") center / cover no-repeat;
   background-color: var(--bg);
 }
 :root[data-theme="beach"] {
@@ -46,7 +46,7 @@
   --line: #9eaeb0;
   --wash: #e7eee8;
   --control-radius: 3px;
-  --scenic-background: linear-gradient(#123c451a, #123c4538), url("beach.webp") center / cover no-repeat;
+  --scenic-background: linear-gradient(#123c451a, #123c4538), url("vendor/games-chest-ui/beach.webp") center / cover no-repeat;
   background-color: var(--bg);
 }
 :is(.garden-theme, .tangerine-grove-theme, [data-scenic-reward="copper"], [data-scenic-reward="starry-sky"], [data-theme="tropics"], [data-theme="beach"]) body,
@@ -83,7 +83,7 @@
   }
   .tangerine-grove-theme .solitaire {
     background: linear-gradient(to bottom, #19240d22 35%, #19240d) center top / 100% calc(100vw * 2 / 3) no-repeat,
-      url("orange-grove.webp") center top / 100% auto no-repeat #19240d;
+      url("vendor/games-chest-ui/orange-grove.webp") center top / 100% auto no-repeat #19240d;
   }
   .tangerine-grove-theme .table-only .solitaire {
     background: var(--scenic-background) #19240d;
@@ -91,17 +91,17 @@
 }
 
 :root[data-scenic-reward="copper"] {
-  --scenic-background: linear-gradient(#3a241d22, #3a241d44), url("copper-table.webp") center / cover no-repeat;
+  --scenic-background: linear-gradient(#3a241d22, #3a241d44), url("vendor/games-chest-ui/copper-table.webp") center / cover no-repeat;
 }
 :root[data-scenic-reward="starry-sky"] {
-  --scenic-background: linear-gradient(#131d331a, #131d3333), url("andromeda-portrait.webp") center 27% / cover no-repeat;
+  --scenic-background: linear-gradient(#131d331a, #131d3333), url("vendor/games-chest-ui/andromeda-portrait.webp") center 27% / cover no-repeat;
 }
 @media (max-width: 600px) and (orientation: portrait) {
   [data-scenic-reward="starry-sky"] body:not(.table-only) {
     background: var(--bg);
   }
   :root[data-scenic-reward="copper"] {
-    --scenic-background: url("copper-portrait.webp") center top / 100% auto no-repeat;
+    --scenic-background: url("vendor/games-chest-ui/copper-portrait.webp") center top / 100% auto no-repeat;
   }
   [data-scenic-reward="copper"] .solitaire {
     background: var(--scenic-background) #3a241d;
@@ -110,7 +110,7 @@
     background: #3a241d;
   }
   [data-scenic-reward="starry-sky"] body:not(.table-only) .solitaire {
-    background: url("andromeda-portrait.webp") center top / 100% auto no-repeat var(--bg);
+    background: url("vendor/games-chest-ui/andromeda-portrait.webp") center top / 100% auto no-repeat var(--bg);
   }
 }
 

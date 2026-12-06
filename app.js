@@ -42,7 +42,7 @@
     copper: 'Copper & Patina', 'night-sky': 'Navy', 'starry-sky': 'Night sky', 'orange-grove': 'Orange Grove' };
   const featuredThemes = ['classic', 'garden', 'tropics', 'beach'];
   const rewards = { copper: 3, 'orange-grove': 3, 'starry-sky': 10 };
-  const params = new URLSearchParams(location.search);
+  const paletteFor = id => ({ garden: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' })[id] ?? id;
   const gallery = get('theme-gallery');
   const galleryCopy = {
     pl: ['Więcej motywów…', 'Za osiągnięcia', 'Zamknij', 'Pomarańczowy gaj', 'wygranych', 'Zablokowany', 'Aktywny'],
@@ -69,10 +69,21 @@
   }
   function applyTheme(value) {
     prefs.theme = value;
-    prefs.contrast = false;
     save();
     render();
   }
+  const previewRows = (() => {
+    const face = (rank, suit) => ({ rank, suit });
+    return [
+      [{ role: 'stock', cards: [{ back: 'primary' }] }, { role: 'reserve', cards: [face('K', 'spades')] },
+        { role: 'foundation', cards: [face('A', 'hearts')] }, { role: 'foundation', cards: [] },
+        { role: 'reserve', cards: [face('Q', 'diamonds')] }, { role: 'stock', cards: [{ back: 'secondary' }] }],
+      [{ role: 'column', cards: [face('9', 'clubs'), face('8', 'diamonds')] },
+        { role: 'column', cards: [face('7', 'hearts')] }, { role: 'foundation', cards: [face('A', 'clubs')] },
+        { role: 'foundation', cards: [face('2', 'spades')] }, { role: 'column', cards: [face('J', 'hearts')] },
+        { role: 'column', cards: [face('10', 'diamonds'), face('9', 'spades')] }]
+    ];
+  })();
   function openGallery() {
     clearTimeout(computerTimer);
     const winsLabel = galleryLabels()[4];
@@ -82,41 +93,31 @@
         reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
       })),
       featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
-      preview: ({ id, label }) => GamesChestThemeGallery.frame('?' + new URLSearchParams({ miniatura: id, jezyk: prefs.language }), label, true),
+      preview: ({ id, label }) => GamesChestThemeGallery.tableau({
+        palette: paletteFor(id), scenery: id === 'night-sky' ? 'navy' : id, rows: previewRows, label
+      }),
       choose: applyTheme, onClose: scheduleComputer
     });
   }
 
-  const requestedThumbnail = params.get('miniatura');
-  const thumbnailTheme = Object.hasOwn(themes, requestedThumbnail) ? requestedThumbnail : null;
   function read(key) {
     try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
   }
   const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false,
-    strict: true, reservePriority: false, stopWindow: "unlimited", difficulty: "medium", falseStopPenalty: false, kingsOnly: true, showUndo: false, showCounts: false, showMoveLog: false, showTargets: false, lockDrawn: true, distinguishDecks: true, animationSpeed: "normal", ...(thumbnailTheme ? null : read(prefsKey)) };
-  if (thumbnailTheme) {
-    document.documentElement.classList.add('theme-thumbnail-page');
-    document.body.classList.add('table-only');
-    prefs.theme = thumbnailTheme;
-    prefs.language = i18n.languages.includes(params.get('jezyk')) ? params.get('jezyk') : 'pl';
-  } else if (!prefs.themeGallery) {
+    strict: true, reservePriority: false, stopWindow: "unlimited", difficulty: "medium", falseStopPenalty: false, kingsOnly: true, showUndo: false, showCounts: false, showMoveLog: false, showTargets: false, lockDrawn: true, distinguishDecks: true, animationSpeed: "normal", ...read(prefsKey) };
+  if (!prefs.themeGallery) {
     if (prefs.theme === 'tangerine-grove') prefs.theme = 'orange-grove';
     if (prefs.theme === 'night-sky') prefs.theme = 'starry-sky';
     prefs.themeGallery = true;
   }
-  let wins = thumbnailTheme ? 0 : read(winsKey) ?? 0;
-  const savedGame = thumbnailTheme ? null : read(gameKey);
-  let previewSeed = 731;
-  const previewRandom = () => {
-    previewSeed = (Math.imul(previewSeed, 1664525) + 1013904223) >>> 0;
-    return previewSeed / 4294967296;
-  };
-  let state = savedGame?.state ?? savedGame ?? engine.deal(prefs, thumbnailTheme ? previewRandom : Math.random);
+  let wins = read(winsKey) ?? 0;
+  const savedGame = read(gameKey);
+  let state = savedGame?.state ?? savedGame ?? engine.deal(prefs);
   const activeRules = Object.fromEntries(['strict','kingsOnly','reservePriority'].map(k=>[k,state[k] ?? prefs[k]]));
   const history = savedGame?.history ?? [];
   const future = savedGame?.future ?? [];
   let lastWinner = savedGame?.lastWinner ?? null;
-  const results = thumbnailTheme ? {} : read(resultsKey) ?? {};
+  const results = read(resultsKey) ?? {};
   let started = savedGame?.started ?? Boolean(savedGame && (
     history.length || future.length || state.moveLog?.length || state.pending ||
     state.goals.some(pile => pile.length) || state.players.some(player =>
@@ -126,7 +127,7 @@
     return crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
       byte => byte.toString(16).padStart(2, '0')).join('');
   }
-  let gameId = savedGame?.gameId ?? (thumbnailTheme ? null : newGameId());
+  let gameId = savedGame?.gameId ?? newGameId();
   let rewarded = savedGame?.rewarded ?? (engine.resultWinner(state) === 0);
   let selected;
   let lastCardClick;
@@ -155,11 +156,10 @@
   const suits = ['♠', '♥', '♣', '♦'];
   const face = card => ['A','2','3','4','5','6','7','8','9','10','J','Q','K'][engine.rank(card) - 1] +
     suits[engine.suit(card)];
-  let unlockedThemes = thumbnailTheme ? [] : read('garibaldka.unlocks.v1') ?? [];
+  let unlockedThemes = read('garibaldka.unlocks.v1') ?? [];
   const locked = theme => !unlockedThemes.includes(theme) && wins < (rewards[theme] ?? 0);
 
   function save() {
-    if (thumbnailTheme) return;
     try {
       if (backupRecoveryFailed) throw Error('Recovery required');
       localStorage.setItem('garibaldka.unlocks.v1', JSON.stringify(earnedThemes()));
@@ -171,7 +171,6 @@
   }
 
   function recordResult(outcome, reason = 'natural') {
-    if (thumbnailTheme) return;
     if (backupRecoveryFailed) return false;
     Object.assign(results, read(resultsKey));
     if (Object.hasOwn(results, gameId)) return true;
@@ -333,7 +332,7 @@
   function scheduleComputer() {
     clearTimeout(computerTimer);
     stopReady = false;
-    if (thumbnailTheme || gallery.open || get('settings').open || get('statistics').open || finished() || waitingForStopAcknowledgment() || get('confirm-game').open) return;
+    if (gallery.open || get('settings').open || get('statistics').open || finished() || waitingForStopAcknowledgment() || get('confirm-game').open) return;
     if (state.pending) {
       if (state.turn === human) {
         computerTimer = setTimeout(() => {
@@ -748,7 +747,6 @@
     });
 
   function renderProgressBar() {
-    if (thumbnailTheme) return;
     const next = Object.keys(rewards).filter(locked).sort((a, b) => rewards[a] - rewards[b])[0];
     GaribaldkaProgress.paintBar(prefs.language, statisticsReset.count('wins', wins),
       next && { name: themeName(next), threshold: rewards[next], count: wins });
@@ -803,7 +801,7 @@
     const oldFocus = document.activeElement?.dataset.focus;
     const garden = prefs.theme === 'garden' && !prefs.contrast;
     const grove = prefs.theme === 'orange-grove' && !prefs.contrast;
-    document.documentElement.dataset.theme = prefs.contrast ? 'contrast' : garden ? 'sage' : grove ? 'tangerine' : prefs.theme === 'starry-sky' ? 'night-sky' : prefs.theme;
+    document.documentElement.dataset.theme = prefs.contrast ? 'contrast' : paletteFor(prefs.theme);
     document.documentElement.dataset.scenicReward = prefs.contrast ? '' : prefs.theme;
     document.documentElement.classList.toggle('garden-theme', garden);
     document.documentElement.classList.toggle('tangerine-grove-theme', grove);
@@ -815,14 +813,7 @@
     get('large').setAttribute('aria-label', tr('Larger text'));
     get('language-label').textContent = tr('Language');
     get('theme-label').textContent = tr('Appearance');
-    const visibleThemes = featuredThemes.includes(prefs.theme) ? featuredThemes : [...featuredThemes, prefs.theme];
-    const menuThemes = [...visibleThemes.map(value => new Option(themeName(value), value)),
-      new Option(galleryLabels()[0], 'more')];
-    if (themeSelect.options.length !== menuThemes.length || menuThemes.some((option, index) =>
-      option.value !== themeSelect.options[index].value || option.text !== themeSelect.options[index].text)) {
-      themeSelect.replaceChildren(...menuThemes);
-    }
-    themeSelect.value = prefs.theme;
+    get('current-theme').textContent = themeName(prefs.theme);
     for (const [id, index] of Object.entries({'kingsOnly-label':13,'kingsOnly-note':14,
       'strict-note':15})) get(id).textContent = label(index);
     GaribaldkaHelp.render(prefs.language, get('help-content'));
@@ -878,18 +869,8 @@
   }
 
   i18n.addLanguages(get('language'));
-  const themeSelect = get('theme');
-  themeSelect.translate = false;
-  if (!thumbnailTheme && (locked(prefs.theme) || !Object.hasOwn(themes, prefs.theme))) prefs.theme = 'classic';
-  themeSelect.onchange = () => {
-    const value = themeSelect.value;
-    if (value === 'more') {
-      themeSelect.value = prefs.theme;
-      openGallery();
-    } else if (Object.hasOwn(themes, value) && !locked(value)) {
-      applyTheme(value);
-    }
-  };
+  if (locked(prefs.theme) || !Object.hasOwn(themes, prefs.theme)) prefs.theme = 'classic';
+  get('theme').onclick = openGallery;
 
   for (const name of ['language','large','strict','kingsOnly','showUndo','showCounts','showMoveLog','animationSpeed','showTargets','lockDrawn','distinguishDecks','stopWindow','difficulty','falseStopPenalty','reservePriority']) {
     const node = get(name);
@@ -1081,7 +1062,6 @@
   new ResizeObserver(fitToolbar).observe(document.querySelector('.game-toolbar'));
   restoreFoundationOrder();
   if (!savedGame) engine.setKingsOnly(state, activeRules.kingsOnly);
-  if (thumbnailTheme) render();
-  else if (savedGame) update(() => {});
+  if (savedGame) update(() => {});
   else update(applyStopPreference);
 })();
