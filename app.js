@@ -763,7 +763,7 @@
     get('large').setAttribute('aria-label', tr('Larger text'));
     get('language-label').textContent = tr('Language');
     get('theme-label').textContent = tr('Appearance');
-    get('current-theme').textContent = themeName(prefs.theme);
+    updateThemeTrigger(themeName(prefs.theme), tr('Appearance'));
     for (const [id, index] of Object.entries({'kingsOnly-label':13,'kingsOnly-note':14,
       'strict-note':15})) get(id).textContent = label(index);
     GaribaldkaHelp.render(prefs.language, get('help-content'));
@@ -820,7 +820,7 @@
 
   i18n.addLanguages(get('language'));
   if (locked(prefs.theme) || !Object.hasOwn(themes, prefs.theme)) prefs.theme = 'classic';
-  get('theme').onclick = openGallery;
+  const updateThemeTrigger = GamesChestThemeGallery.mountTrigger(get('theme'), { dialog: get('theme-gallery'), open: openGallery });
 
   for (const name of ['language','large','strict','kingsOnly','showUndo','showCounts','showMoveLog','animationSpeed','showTargets','lockDrawn','distinguishDecks','stopWindow','difficulty','falseStopPenalty','reservePriority']) {
     const node = get(name);
