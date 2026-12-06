@@ -41,8 +41,8 @@
   const themes = { classic: 'Classic', garden: 'Garden', tropics: 'Tropics', beach: 'Beach', porcelain: 'Porcelain', ink: 'Ink & paper', sage: 'Sage', studio: 'Studio',
     forma: 'Forma', energy: 'Energy', tangerine: 'Tangerine', ukraine: 'Ukraine',
     copper: 'Copper & Patina', 'night-sky': 'Navy', 'starry-sky': 'Night sky', 'orange-grove': 'Orange Grove' };
-  const featuredThemes = ['classic', 'garden', 'tropics', 'beach'];
-  const rewards = { copper: 3, 'orange-grove': 3, 'starry-sky': 10 };
+  const featuredThemes = ['classic', 'porcelain', 'ink', 'ukraine'];
+  const { rewards, retiredFreeThemes } = GaribaldkaBackup;
   const paletteFor = id => ({ garden: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' })[id] ?? id;
   const gallery = get('theme-gallery');
   const galleryCopy = {
@@ -142,6 +142,9 @@
   const stopActionLabel = () => (settingsGroupStrings[prefs.language] ?? settingsGroupStrings.en).stop;
   const face = boardView.cardName;
   let unlockedThemes = read('garibaldka.unlocks.v1') ?? [];
+  if (retiredFreeThemes.includes(prefs.theme) && !unlockedThemes.includes(prefs.theme)) {
+    unlockedThemes = [...unlockedThemes, prefs.theme];
+  }
   const locked = theme => !unlockedThemes.includes(theme) && wins < (rewards[theme] ?? 0);
 
   function save() {
@@ -646,7 +649,12 @@
   get('preferences-file').onchange=async()=>{const input=get('preferences-file'),file=input.files[0];input.value='';if(!file)return;try{if(file.size>GamesChestBackup.maxBytes)throw Error('invalid');let text;try{text=await file.text();}catch{throw Object.assign(Error(),{code:'read'});}backupCandidate=GamesChestBackup.parse(text,backupSchema);const c=backupCopy(),merged=GaribaldkaBackup.merge(currentProgress(),backupCandidate.progress);get('progress-import-title').textContent=c[5];get('progress-import-description').textContent=c[6];get('progress-import-stats').textContent=c[12]+': '+c[9]+' '+wins+' / '+merged.wins+' · '+c[10]+' '+Object.values(results).filter(r=>r.outcome==='loss').length+' / '+Object.values(merged.records).filter(r=>r.outcome==='loss').length+' · '+c[11]+' '+earnedThemes().length+' / '+merged.unlockedThemes.length;get('progress-import-note').textContent=c[14];get('cancel-progress').textContent=c[7];get('restore-progress').textContent=c[8];get('progress-import-error').hidden=true;get('confirm-progress').showModal();}catch(e){backupCandidate=undefined;backupError(e.code??'invalid');}};
   get('restore-progress').onclick=()=>{if(!backupCandidate)return;try{
     if(backupRecoveryFailed){GaribaldkaBackup.recover(localStorage);backupRecoveryFailed=false;}
-    const merged=GaribaldkaBackup.merge(currentProgress(),backupCandidate.progress);
+    const incoming = backupCandidate.progress;
+    const previouslyFree = backupCandidate.preferences.theme;
+    const restored = retiredFreeThemes.includes(previouslyFree)
+      ? { ...incoming, unlockedThemes: [...new Set([...incoming.unlockedThemes, previouslyFree])] }
+      : incoming;
+    const merged=GaribaldkaBackup.merge(currentProgress(),restored);
     const imported=GamesChestPreferences.resolveTheme(backupCandidate.preferences,prefs.theme,id=>Object.hasOwn(themes,id),id=>merged.unlockedThemes.includes(id)||!rewards[id]);
     const nextPrefs={...prefs,...imported.preferences};
     GaribaldkaBackup.commit(localStorage,{[prefsKey]:JSON.stringify(nextPrefs),[winsKey]:JSON.stringify(merged.wins),[resultsKey]:JSON.stringify(merged.records),'garibaldka.unlocks.v1':JSON.stringify(merged.unlockedThemes)});
