@@ -12,30 +12,6 @@
   };
   const resultsKey = 'garibaldka.results.v1';
   const gameKey = 'garibaldka.game.v1';
-  const gardenLabels = {
-    pl: 'Ogród', en: 'Garden', es: 'Jardín',
-    de: 'Garten', 'zh-Hans': '花园', hi: 'बगीचा',
-    fr: 'Jardin', ar: 'الحديقة', it: 'Giardino',
-    uk: 'Сад'
-  };
-  const classicLabels = {
-    pl: 'Klasyczny', en: 'Classic', es: 'Clásico', de: 'Klassisch', 'zh-Hans': '经典',
-    hi: 'क्लासिक', fr: 'Classique', ar: 'كلاسيكي', it: 'Classico', uk: 'Класичний'
-  };
-  const tropicsLabels = {
-    pl: 'Tropiki', en: 'Tropics', es: 'Trópicos', de: 'Tropen', 'zh-Hans': '热带',
-    hi: 'उष्णकटिबंध', fr: 'Tropiques', ar: 'المناطق الاستوائية', it: 'Tropici', uk: 'Тропіки'
-  };
-  const beachLabels = {
-    pl: 'Plaża', en: 'Beach', es: 'Playa', de: 'Strand', 'zh-Hans': '海滩',
-    hi: 'समुद्र तट', fr: 'Plage', ar: 'الشاطئ', it: 'Spiaggia', uk: 'Пляж'
-  };
-  const copperLabels = {
-    pl: 'Miedź i patyna', en: 'Copper & Patina', es: 'Cobre y pátina', de: 'Kupfer und Patina',
-    'zh-Hans': '铜与铜绿', hi: 'तांबा और पटीना', fr: 'Cuivre et patine', ar: 'النحاس والزنجار',
-    it: 'Rame e patina', uk: 'Мідь і патина'
-  };
-  const customThemeLabels = { garden: gardenLabels, classic: classicLabels, tropics: tropicsLabels, beach: beachLabels, copper: copperLabels };
   const prefsKey = 'garibaldka.preferences.v1';
   const winsKey = 'garibaldka.achievements.v1';
   const themes = { classic: 'Classic', garden: 'Garden', tropics: 'Tropics', beach: 'Beach', porcelain: 'Porcelain', ink: 'Ink & paper', sage: 'Sage', studio: 'Studio',
@@ -45,29 +21,9 @@
   const { rewards, retiredFreeThemes } = GaribaldkaBackup;
   const paletteFor = id => ({ garden: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' })[id] ?? id;
   const gallery = get('theme-gallery');
-  const galleryCopy = {
-    pl: ['Więcej motywów…', 'Za osiągnięcia', 'Zamknij', 'Pomarańcze', 'wygranych', 'Zablokowany', 'Aktywny'],
-    en: ['More themes…', 'Achievement themes', 'Close', 'Orange Grove', 'wins', 'Locked', 'Active'],
-    de: ['Weitere Designs…', 'Belohnungsdesigns', 'Schließen', 'Orangenhain', 'Siege', 'Gesperrt', 'Aktiv'],
-    es: ['Más temas…', 'Temas por logros', 'Cerrar', 'Naranjal', 'victorias', 'Bloqueado', 'Activo'],
-    fr: ['Plus de thèmes…', 'Thèmes de récompense', 'Fermer', 'Orangeraie', 'victoires', 'Verrouillé', 'Actif'],
-    it: ['Altri temi…', 'Temi premio', 'Chiudi', 'Aranceto', 'vittorie', 'Bloccato', 'Attivo'],
-    uk: ['Більше тем…', 'Теми за досягнення', 'Закрити', 'Апельсиновий гай', 'перемог', 'Заблоковано', 'Активна'],
-    ar: ['المزيد من السمات…', 'سمات الإنجازات', 'إغلاق', 'بستان البرتقال', 'انتصارات', 'مقفل', 'نشط'],
-    hi: ['और थीम…', 'उपलब्धि की थीम', 'बंद करें', 'संतरे का बाग', 'जीत', 'बंद', 'सक्रिय'],
-    'zh-Hans': ['更多主题…', '成就主题', '关闭', '橙园', '胜场', '未解锁', '当前']
-  };
-  const galleryLabels = () => galleryCopy[prefs.language] ?? galleryCopy.en;
-  function themeName(value) {
-    if (value === 'night-sky') {
-      const navy = { pl: 'Granat', de: 'Marineblau', es: 'Azul marino', fr: 'Bleu marine',
-        it: 'Blu navy', uk: 'Темно-синій', ar: 'أزرق داكن', hi: 'गहरा नीला', 'zh-Hans': '藏青色' };
-      return navy[prefs.language] ?? 'Navy';
-    }
-    if (value === 'orange-grove') return galleryLabels()[3];
-    const labels = customThemeLabels[value];
-    return labels ? labels[prefs.language] ?? labels.en : tr(themes[value]);
-  }
+  const winsLabels = { pl: 'wygranych', en: 'wins', de: 'Siege', es: 'victorias', fr: 'victoires',
+    it: 'vittorie', uk: 'перемог', ar: 'انتصارات', hi: 'जीत', 'zh-Hans': '胜场' };
+  const themeName = id => GamesChestThemeGallery.catalogue.name(id === 'night-sky' ? 'navy' : id, prefs.language);
   function applyTheme(value) {
     prefs.theme = value;
     save();
@@ -75,7 +31,7 @@
   }
   function openGallery() {
     clearTimeout(computerTimer);
-    const winsLabel = galleryLabels()[4];
+    const winsLabel = winsLabels[prefs.language] ?? winsLabels.en;
     GamesChestThemeGallery.open(gallery, {
       entries: Object.keys(themes).map(id => ({
         id, label: themeName(id), available: !locked(id),
