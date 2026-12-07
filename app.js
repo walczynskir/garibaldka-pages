@@ -601,37 +601,16 @@
       ? endingLabels()[4] : stallLabels[prefs.language] ?? stallLabels.en;
     return reason + ' ' + result + ' · ' + remainingCounts();
   }
-  function toolbarButton(control, icon, text) {
-    if (!control.querySelector('.toolbar-label')) {
-      const symbol = document.createElement('span');
-      symbol.className = 'toolbar-icon';
-      symbol.setAttribute('aria-hidden', 'true');
-      symbol.textContent = icon;
-      const label = document.createElement('span');
-      label.className = 'toolbar-label';
-      control.replaceChildren(symbol, label);
-      control.translate = false;
-    }
-    control.querySelector('.toolbar-label').textContent = text;
+  const updateNewGame = GamesChestNewGame.mount(get('new-game-controls'), {
+    startId: 'new-game', dialog: get('confirm-game')
+  });
+  const refreshToolbar = GamesChestToolbar.mount(document.querySelector('.game-toolbar'));
+
+  function setToolbarLabel(control, text) {
+    control.querySelector('[data-gc-toolbar-label]').textContent = text;
     control.setAttribute('aria-label', text);
     control.title = text;
   }
-
-  document.querySelector('#game-picker-button').addEventListener('game-picker-label-change', fitToolbar);
-  function fitToolbar() {
-    const toolbar = document.querySelector('.game-toolbar');
-    toolbar.classList.remove('toolbar-compact', 'toolbar-icons', 'toolbar-new-icon', 'toolbar-picker-icon', 'toolbar-overflow');
-    const style = getComputedStyle(toolbar);
-    const available = toolbar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    const required = () => Math.ceil(get('new-game').getBoundingClientRect().width +
-      toolbar.querySelector('.game-tools').getBoundingClientRect().width + parseFloat(style.columnGap));
-    if (required() > available) toolbar.classList.add('toolbar-compact');
-    if (required() > available) toolbar.classList.add('toolbar-icons');
-    if (required() > available) toolbar.classList.add('toolbar-new-icon');
-    if (required() > available) toolbar.classList.add('toolbar-picker-icon');
-    if (required() > available) toolbar.classList.add('toolbar-overflow');
-  }
-
 
   const backupSchema = {game:'garibaldka',languages:i18n.languages,options:{},validProgress:GaribaldkaBackup.validProgress};
   for(const name of ['strict','reservePriority','falseStopPenalty','kingsOnly','showUndo','showCounts','showMoveLog','showTargets','lockDrawn','distinguishDecks'])backupSchema.options[name]=v=>typeof v==='boolean';
@@ -721,7 +700,7 @@
     get('showUndo-note').textContent = historyNote;
     for (const [id, text, entries] of [['undo', undo, history], ['redo', redo, future]]) {
       const control = get(id);
-      toolbarButton(control, id === 'undo' ? '↶' : '↷', text);
+      setToolbarLabel(control, text);
       control.hidden = !prefs.showUndo;
       control.disabled = !prefs.showUndo || !entries.length;
     }
@@ -779,12 +758,16 @@
     const full = document.body.classList.contains('table-only');
     get('fullscreen').setAttribute('aria-pressed', full);
     get('fullscreen').setAttribute('aria-label', label(full ? 19 : 18));
-    get('fullscreen').querySelector('.fullscreen-label').textContent = label(full ? 19 : 18);
+    get('fullscreen-label').textContent = label(full ? 19 : 18);
     const gameName = gameNames[prefs.language] ?? gameNames.en;
     document.title = get('game-name').textContent = gameName;
     const helpLabel = prefs.language === 'pl' ? 'Jak grać?' : tr('How to play');
-    toolbarButton(get('help-button'), '?', helpLabel);
-    toolbarButton(get('new-game'), '+', prefs.language === 'pl' ? 'Nowa gra' : tr('New game'));
+    setToolbarLabel(get('help-button'), helpLabel);
+    setToolbarLabel(get('settings-button'), tr('Settings'));
+    updateNewGame({
+      label: prefs.language === 'pl' ? 'Nowa gra' : tr('New game'),
+      confirmStart: started && !finished()
+    });
     get('help-title').textContent = helpLabel + ' · ' + gameName;
     board();
     personal(get('opponent'), 1);
@@ -810,7 +793,7 @@
     get('save-note').textContent = saved ? '' : label(21);
     i18n.apply(document.body, prefs.language);
     renderSettings();
-    fitToolbar();
+    refreshToolbar();
     if (oldFocus) {
       const nextId = oldFocus === 'draw' + human && selected?.group === 'drawn' ? key(selected) : oldFocus;
       const next = cardAt(nextId);
@@ -933,6 +916,7 @@
     const action = confirmation.dataset.action;
     delete confirmation.dataset.action;
     if (!action) return;
+    if (action === 'new') get('new-game').focus({ preventScroll: true });
     if (confirmation.returnValue !== 'accept') {
       if (action === 'settle' && engine.settlementAvailability(state) === 'computer') {
         update(() => engine.declineSettlement(state));
@@ -954,9 +938,11 @@
     scheduleComputer();
   };
   get('settings').addEventListener('close', () => {
-    get('settings-button').focus({ preventScroll: true });
+    GamesChestToolbar.focus(get('settings-button'));
     scheduleComputer();
   });
+  get('help').addEventListener('close', () => GamesChestToolbar.focus(get('help-button')));
+  get('game-picker').addEventListener('close', () => GamesChestToolbar.focus(get('game-picker-button')));
   get('settings-save-retry').onclick = () => {
     save();
     render();
@@ -1001,16 +987,16 @@
     }
     render();
   });
-  window.addEventListener('resize', fitToolbar);
+
   window.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !event.defaultPrevented && !document.fullscreenElement &&
         document.body.classList.contains('table-only') && !document.querySelector('dialog[open]')) {
       get('fullscreen').click();
-      get('fullscreen').focus();
+      GamesChestToolbar.focus(get('fullscreen'));
     }
   });
-  document.fonts.ready.then(fitToolbar);
-  new ResizeObserver(fitToolbar).observe(document.querySelector('.game-toolbar'));
+  document.fonts.ready.then(refreshToolbar);
+
   restoreFoundationOrder();
   if (!savedGame) engine.setKingsOnly(state, activeRules.kingsOnly);
   if (savedGame) update(() => {});
