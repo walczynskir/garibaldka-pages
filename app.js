@@ -82,7 +82,7 @@
         reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
       })),
       featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
-      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.11.8`, label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.12.4`, label),
       choose: applyTheme, onClose: scheduleComputer
     });
   }
@@ -752,6 +752,7 @@
     const garden = prefs.theme === 'garden' && !prefs.contrast;
     const grove = prefs.theme === 'orange-grove' && !prefs.contrast;
     document.documentElement.dataset.theme = prefs.contrast ? 'contrast' : paletteFor(prefs.theme);
+    document.documentElement.dataset.gcPalette = prefs.contrast ? 'contrast' : prefs.theme === 'night-sky' ? 'navy' : prefs.theme;
     document.documentElement.dataset.scenicReward = prefs.contrast ? '' : prefs.theme;
     document.documentElement.classList.toggle('garden-theme', garden);
     document.documentElement.classList.toggle('tangerine-grove-theme', grove);
