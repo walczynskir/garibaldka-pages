@@ -46,7 +46,7 @@
   const paletteFor = id => ({ garden: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' })[id] ?? id;
   const gallery = get('theme-gallery');
   const galleryCopy = {
-    pl: ['Więcej motywów…', 'Za osiągnięcia', 'Zamknij', 'Pomarańczowy gaj', 'wygranych', 'Zablokowany', 'Aktywny'],
+    pl: ['Więcej motywów…', 'Za osiągnięcia', 'Zamknij', 'Pomarańcze', 'wygranych', 'Zablokowany', 'Aktywny'],
     en: ['More themes…', 'Achievement themes', 'Close', 'Orange Grove', 'wins', 'Locked', 'Active'],
     de: ['Weitere Designs…', 'Belohnungsdesigns', 'Schließen', 'Orangenhain', 'Siege', 'Gesperrt', 'Aktiv'],
     es: ['Más temas…', 'Temas por logros', 'Cerrar', 'Naranjal', 'victorias', 'Bloqueado', 'Activo'],
