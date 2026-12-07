@@ -896,27 +896,24 @@
     uk: 'Почати нову партію? Поточну партію буде зараховано як поразку.'
   };
   const confirmation = get('confirm-game');
-  function confirmGameAction(action) {
-    const labels = endingLabels();
+  const showConfirmation = GamesChestNewGameDialog.mount(confirmation);
+  function confirmGameAction(action, opener) {
     const settlement = action === 'settle' ? engine.settlementAvailability(state) : null;
     const texts = settlementLabels();
     get('confirm-game-title').textContent = settlement ? texts[settlement === 'computer' ? 1 : 0] : tr('New game');
     get('confirm-game-message').textContent = settlement ? texts[2] + ' · ' + remainingCounts() : (replacementWarning[prefs.language] ?? replacementWarning.en);
-    get('confirm-game-cancel').textContent = labels[2];
     get('confirm-game-accept').textContent = settlement ? texts[3] : tr('New game');
     confirmation.dataset.action = action;
-    confirmation.returnValue = '';
-    confirmation.showModal();
+    showConfirmation({ opener });
     scheduleComputer();
   }
 
-  get('propose-settlement').onclick = () => confirmGameAction('settle');
-  get('new-game').onclick = () => finished() || !started ? startNewGame() : confirmGameAction('new');
+  get('propose-settlement').onclick = event => confirmGameAction('settle', event.currentTarget);
+  get('new-game').onclick = event => finished() || !started ? startNewGame() : confirmGameAction('new', event.currentTarget);
   confirmation.onclose = () => {
     const action = confirmation.dataset.action;
     delete confirmation.dataset.action;
     if (!action) return;
-    if (action === 'new') get('new-game').focus({ preventScroll: true });
     if (confirmation.returnValue !== 'accept') {
       if (action === 'settle' && engine.settlementAvailability(state) === 'computer') {
         update(() => engine.declineSettlement(state));

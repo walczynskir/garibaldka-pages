@@ -208,12 +208,6 @@ button.playing-card.stop-required-card {
 }
 #move-log-list { padding-inline-start: 1.5em; }
 
-.confirm-game-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: end;
-  gap: 8px;
-}
 .reserve-faces {
   display: flex;
   flex-wrap: wrap;
