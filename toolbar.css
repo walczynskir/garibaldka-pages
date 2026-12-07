@@ -25,7 +25,7 @@
   min-height: 44px;
   flex: 0 0 auto;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--palette-toolbar-radius, 10px);
   white-space: nowrap;
 }
 .solitaire .game-toolbar .game-tools button {
