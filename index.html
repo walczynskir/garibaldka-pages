@@ -47,8 +47,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.10.3">
 <link rel="stylesheet" href="garibaldka.css?v=1.14.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.13.6">
-<link rel="stylesheet" href="shared-welcome.css?v=1.10.0">
-<script defer src="shared-welcome.js?v=1.10.0" data-game="garibaldka"></script>
+<script defer src="vendor/games-chest-ui/shared-welcome.js" data-game="garibaldka"></script>
 <script src="vendor/games-chest-ui/shared-theme-gallery.js?v=0.13.0"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.13.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/contrast-control.css?v=0.15.2">
@@ -56,6 +55,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.12.3">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css?v=0.13.10">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=0.15.2">
+<link rel="stylesheet" href="vendor/games-chest-ui/shared-welcome.css">
 </head>
 <body>
 <header class="gc-theme-header" data-gc-game-header><a class="brand" href="./" data-gc-header-brand><img class="brand-logo" src="logo.svg?v=1.0.1" alt=""><span id="game-name" class="brand-name" dir="auto" translate="no">Garibaldka</span></a><div class="header-controls"><div class="accessibility-controls"><button id="contrast" data-gc-contrast translate="no" aria-pressed="false"></button><label data-gc-header-text-size><input type="checkbox" id="large"><span id="large-label"></span></label></div><div class="preferences gc-theme-preferences gc-preference-fields"><span id="language-label" class="gc-preference-label"></span><select id="language" aria-labelledby="language-label"><option value="pl">Polski</option><option value="en">English</option></select><span id="theme-label" class="gc-preference-label"></span><button id="theme" class="gc-theme-trigger" type="button">Klasyczny</button></div></div></header>
@@ -116,7 +116,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.14.15</span>
+    <span id="footer-version" translate="no">v1.14.16</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
