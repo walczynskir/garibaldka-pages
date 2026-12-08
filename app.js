@@ -692,7 +692,7 @@
     document.documentElement.classList.toggle('garden-theme', garden);
     document.documentElement.classList.toggle('tangerine-grove-theme', grove);
     document.body.classList.toggle('large', prefs.large);
-    get('contrast').textContent = prefs.language === 'pl' ? '◐ Kontrast' : tr('◐ Contrast');
+    get('contrast').textContent = prefs.language === 'pl' ? 'Kontrast' : tr('◐ Contrast').replace(/^◐\s*/u, '');
     get('contrast').setAttribute('aria-label', tr('High contrast'));
     get('contrast').setAttribute('aria-pressed', prefs.contrast);
     get('large-label').textContent = 'A+';
