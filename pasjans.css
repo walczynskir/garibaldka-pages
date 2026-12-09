@@ -105,11 +105,6 @@ body.large .playing-card {
 .card-rank { font-size: min(var(--rank-size), var(--face-fit, 100px)); }
 .card-suit { font-size: min(var(--suit-size), var(--face-fit, 100px)); }
 
-#settings .setting-item { margin-block: 12px; }
-#settings .setting-row { display: flex; align-items: center; gap: 8px; }
-#settings .setting-info { min-width: 32px; min-height: 32px; padding: 0; }
-#settings .setting-description { margin-block: 6px 0; }
-
 .stock-pile {
   position: relative;
   display: grid;
