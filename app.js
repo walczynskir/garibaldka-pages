@@ -1,3 +1,4 @@
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
@@ -602,6 +603,7 @@
   get('confirm-progress').addEventListener('close',()=>{backupCandidate=undefined;get('import-preferences').focus();});
 
   function renderSettings() {
+    gameSettings.render(prefs.language);
     renderBackup();
     const copy = settingsDialogStrings[prefs.language] ?? settingsDialogStrings.en;
     get('settings-title').textContent = tr('Settings');
@@ -885,13 +887,12 @@
   };
   get('contrast').onclick = () => { prefs.contrast = !prefs.contrast; save(); render(); };
   get('help-button').onclick = () => get('help').showModal();
-  get('settings-button').onclick = () => {
-    renderSettings();
-    get('settings').showModal();
-    scheduleComputer();
-  };
+  const gameSettings = mountSettingsDialog(get('settings'), {
+    opener: get('settings-button'),
+    restoreFocus: () => GamesChestToolbar.focus(get('settings-button')),
+    onOpen: () => { renderSettings(); queueMicrotask(scheduleComputer); },
+  });
   get('settings').addEventListener('close', () => {
-    GamesChestToolbar.focus(get('settings-button'));
     scheduleComputer();
   });
   get('help').addEventListener('close', () => GamesChestToolbar.focus(get('help-button')));
@@ -900,13 +901,6 @@
     save();
     render();
   };
-  for (const info of document.querySelectorAll('.setting-info')) {
-    info.onclick = () => {
-      const note = get(info.getAttribute('aria-controls'));
-      note.hidden = !note.hidden;
-      info.setAttribute('aria-expanded', !note.hidden);
-    };
-  }
   function unlockOrientation() {
     if (!orientationLocked) return;
     orientationLocked = false;
