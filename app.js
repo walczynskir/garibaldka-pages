@@ -15,7 +15,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   const gameKey = 'garibaldka.game.v1';
   const prefsKey = 'garibaldka.preferences.v1';
   const winsKey = 'garibaldka.achievements.v1';
-  const themes = { classic: 'Classic', garden: 'Garden', tropics: 'Tropics', beach: 'Beach', porcelain: 'Porcelain', ink: 'Ink & paper', sage: 'Sage', studio: 'Studio',
+  const themes = { classic: 'Classic', garden: 'Garden', tropics: 'Tropics', beach: 'Beach', porcelain: 'Porcelain', ink: 'Ink & paper', sage: 'Sage', studio: 'Studio', aurora: 'Aurora',
     forma: 'Forma', energy: 'Energy', tangerine: 'Tangerine', ukraine: 'Ukraine',
     copper: 'Copper & Patina', 'night-sky': 'Navy', 'starry-sky': 'Night sky', 'orange-grove': 'Orange Grove' };
   const featuredThemes = ['classic', 'porcelain', 'ink', 'ukraine'];
