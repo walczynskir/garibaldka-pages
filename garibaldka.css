@@ -233,24 +233,12 @@ body.large .reserve-faces .playing-card {
   --suit-size: .95em;
 }
 
-:root:has(body.table-only), body.table-only { overflow: hidden; }
-.table-only > :is(header, footer) { display: none; }
-body.table-only .solitaire.gc-card-game-layout {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+body.table-only .solitaire.gc-game-page__main {
+  --gc-page-fullscreen-rows: auto minmax(0, 1fr);
   justify-items: center;
-  gap: 4px;
-  max-width: none;
-  margin: 0;
-  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
-    max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   background-color: var(--bg);
 }
-body.table-only .solitaire.gc-card-game-layout > :is(.game-toolbar, .game) {
+body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .game) {
   width: min(100%, 1080px);
   margin-block: 0;
   min-width: 0;
@@ -427,7 +415,7 @@ body.large.table-only .supply button.playing-card:not(.tile) {
 }
 
 @media (max-width: 340px) {
-  body.table-only .solitaire.gc-card-game-layout:has(#undo:not([hidden])) {
+  body.table-only .solitaire.gc-game-page__main:has(#undo:not([hidden])) {
     padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
   }
   .table-only .solitaire .game-toolbar:has(#undo:not([hidden])) {

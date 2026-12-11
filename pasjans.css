@@ -1,4 +1,7 @@
-.solitaire { max-width: 1080px; }
+.gc-game-page { --gc-page-max-width: 1080px; --gc-page-inline-inset: 24px; --gc-page-fullscreen-inset: 4px; --gc-page-fullscreen-gap: 4px; }
+@media (max-width: 540px) {
+  .gc-game-page { --gc-page-inline-inset: 12px; }
+}
 .solitaire-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

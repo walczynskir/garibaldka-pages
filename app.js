@@ -910,6 +910,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
 
   get('fullscreen').onclick = async () => {
     const open = document.body.classList.toggle('table-only');
+    document.body.toggleAttribute('data-gc-page-fullscreen', open);
     render();
     try {
       if (!open) {
@@ -931,6 +932,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement) {
       document.body.classList.remove('table-only');
+      document.body.removeAttribute('data-gc-page-fullscreen');
       unlockOrientation();
     }
     render();
