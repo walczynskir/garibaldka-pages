@@ -859,6 +859,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     const settlement = action === 'settle' ? engine.settlementAvailability(state) : null;
     const texts = settlementLabels();
     get('confirm-game-title').textContent = settlement ? texts[settlement === 'computer' ? 1 : 0] : tr('New game');
+    get('confirm-game-message').toggleAttribute('data-gc-dialog-warning', action === 'new');
     get('confirm-game-message').textContent = settlement ? texts[2] + ' · ' + remainingCounts() : (replacementWarning[prefs.language] ?? replacementWarning.en);
     get('confirm-game-accept').textContent = settlement ? texts[3] : tr('New game');
     confirmation.dataset.action = action;
