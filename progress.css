@@ -1,13 +1,4 @@
-
-/* Progress summary follows the flat metric rows in Domino. */
-#statistics {
-  inline-size: min(460px, calc(100% - 24px));
-  max-block-size: min(85vh, calc(100dvh - 24px));
-  padding: clamp(16px, 5vw, 25px);
-}
-#statistics .dialog-heading { align-items: center; gap: 8px; }
-#statistics-title { margin: 0; }
-#statistics-close { font-size: 1.35em; min-height: 44px; min-width: 44px; padding: 0; }
+/* Progress metrics and recent results. */
 #statistics-metrics { margin-block: .7em 0; }
 #statistics .progress-stat {
   display: flex;
@@ -31,10 +22,6 @@
   border-block-start: 1px solid var(--line);
 }
 #statistics-recent time { color: var(--muted); white-space: nowrap; }
-@media (max-width: 600px) {
-  body:not(.large) #my-progress { font-size: .875rem; }
-  body:not(.large) #progress-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-}
 @media (max-width: 360px) {
   header .brand { font-size: 1rem; min-width: 0; }
   header .brand .brand-logo { width: 26px; height: 26px; }

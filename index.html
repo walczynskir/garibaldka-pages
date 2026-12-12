@@ -20,8 +20,9 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/card-backs.css?v=0.7.0">
 <link rel="stylesheet" href="pasjans.css?v=1.14.23">
 <link rel="stylesheet" href="card-themes.css?v=1.12.4">
-<link rel="stylesheet" href="progress-bar.css?v=1.12.7">
-<link rel="stylesheet" href="progress.css?v=1.12.7">
+<link rel="stylesheet" href="progress-bar.css?v=1.16.0">
+<link rel="stylesheet" href="progress.css?v=1.16.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/progress-overview.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css">
 <link rel="stylesheet" href="games-chest-menu.css?v=1.14.3"><script defer src="games-chest-menu.js?v=1.9.1" data-game="garibaldka"></script>
 <script>
@@ -62,13 +63,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <body class="gc-game-page" data-gc-page-scroll="main">
 <header data-gc-page-part="header" class="gc-theme-header" data-gc-game-header><a class="brand" href="./" data-gc-header-brand><img class="brand-logo" src="logo.svg?v=1.0.1" alt=""><span id="game-name" class="brand-name" dir="auto" translate="no">Garibaldka</span></a><div class="header-controls"><div class="accessibility-controls"><button id="contrast" data-gc-contrast translate="no" aria-pressed="false"></button><label data-gc-header-text-size><input type="checkbox" id="large"><span id="large-label"></span></label></div><div class="preferences gc-theme-preferences gc-preference-fields"><span id="language-label" class="gc-preference-label"></span><select id="language" aria-labelledby="language-label"><option value="pl">Polski</option><option value="en">English</option></select><span id="theme-label" class="gc-preference-label"></span><button id="theme" class="gc-theme-trigger" type="button">Klasyczny</button></div></div></header>
 <main class="solitaire gc-game-page__main">
-  <button id="my-progress" data-gc-page-part="progress" type="button" aria-haspopup="dialog" aria-controls="statistics" translate="no">
-    <span aria-hidden="true">◎</span>
-    <strong id="progress-name">Moje postępy</strong>
-    <span class="progress-count"><span aria-hidden="true">🏆</span> <span id="progress-wins">0</span></span>
-    <span id="progress-reward" class="progress-count" hidden><span aria-hidden="true">🎁</span> <bdi></bdi></span>
-    <span class="progress-chevron" aria-hidden="true">›</span>
-  </button>
+  <button id="my-progress" data-gc-page-part="progress" type="button" translate="no"></button>
   <div class="game-toolbar" data-gc-page-part="toolbar">
     <div id="new-game-controls" translate="no"></div>
     <div class="game-tools"><button id="game-picker-button" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no" data-gc-action="games">
@@ -118,7 +113,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.15.11</span>
+    <span id="footer-version" translate="no">v1.16.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -130,11 +125,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
   <ul id="game-picker-list" aria-labelledby="game-picker-title"></ul>
   <a class="all-games game-picker-link" href="https://games-chest.com/">Wszystkie gry</a>
 </dialog>
-<dialog id="statistics" aria-labelledby="statistics-title" translate="no">
-  <div class="dialog-heading">
-    <h2 id="statistics-title"></h2>
-    <form method="dialog"><button id="statistics-close" autofocus class="gc-dialog-button gc-dialog-close">×</button></form>
-  </div>
+<dialog id="statistics" translate="no">
   <dl id="statistics-metrics"></dl>
   <h3 id="statistics-recent-title"></h3>
   <p id="statistics-empty"></p>
@@ -320,7 +311,8 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script src="engine.js?v=0.5.1"></script>
 <script src="strings.js?v=1.11.2"></script>
 <script src="vendor/games-chest-ui/shared-victory.js"></script>
-<script src="progress.js?v=1.5.2"></script>
+<script src="vendor/games-chest-ui/progress-overview.js"></script>
+<script src="progress.js?v=1.16.0"></script>
 <script src="help.js?v=0.11.0"></script>
 <script src="settings-strings.js?v=1.2.0"></script>
 <script src="vendor/games-chest-ui/shared-preferences.js"></script>
@@ -330,7 +322,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script src="statistics-reset.js?v=1.6.2"></script><script src="vendor/games-chest-ui/solitaire-board.js?v=0.7.0"></script><script src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-<script type="module" src="app.js?v=1.15.4"></script>
+<script type="module" src="app.js?v=1.16.0"></script>
 <script type="module" src="vendor/games-chest-ui/game-header.js?v=0.15.2"></script>
 </body>
 </html>

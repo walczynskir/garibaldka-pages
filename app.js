@@ -627,16 +627,32 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     }
   }
 
-  const statisticsReset = createStatisticsReset('garibaldka-statistics-baseline-v1', '#statistics',
+  const statistics = get('statistics');
+  const paintProgress = GamesChestProgressOverview.mount({
+    trigger: get('my-progress'),
+    dialog: statistics,
+    beforeOpen: renderStatistics,
+    onOpen: scheduleComputer,
+    onClose: scheduleComputer,
+  });
+  const statisticsReset = createStatisticsReset('garibaldka-statistics-baseline-v1', '#statistics .gc-progress-overview__body',
     () => ({ wins, ids: Object.keys({ ...results, ...read(resultsKey) }) }), () => {
       renderProgressBar();
       if (get('statistics').open) renderStatistics();
     });
 
   function renderProgressBar() {
-    const next = Object.keys(rewards).filter(locked).sort((a, b) => rewards[a] - rewards[b])[0];
-    GaribaldkaProgress.paintBar(prefs.language, statisticsReset.count('wins', wins),
-      next && { name: themeName(next), threshold: rewards[next], count: wins });
+    const rewardIds = GaribaldkaBackup.rewardIds;
+    const next = rewardIds.filter(locked).sort((a, b) => rewards[a] - rewards[b])[0];
+    paintProgress({
+      language: prefs.language,
+      primary: { kind: 'wins', count: statisticsReset.count('wins', wins) },
+      rewards: {
+        unlocked: earnedThemes().length,
+        total: rewardIds.length,
+        next: next && { name: themeName(next), goal: rewards[next], count: wins, detail: tr('Games won') },
+      },
+    });
   }
 
   function render() {
@@ -805,20 +821,10 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   };
   get('undo').onclick = () => stepHistory(history, future);
   get('redo').onclick = () => stepHistory(future, history);
-  const statistics = get('statistics');
   function renderStatistics() {
     Object.assign(results, read(resultsKey));
     GaribaldkaProgress.paintStats(prefs.language, statisticsReset.records(Object.entries(results)).map(([, result]) => result).sort((a, b) => a.endedAt - b.endedAt));
   }
-  get('my-progress').onclick = () => {
-    renderStatistics();
-    statistics.showModal();
-    scheduleComputer();
-  };
-  statistics.addEventListener('close', () => {
-    get('my-progress').focus();
-    scheduleComputer();
-  });
 
   function startNewGame() {
     if (pendingResult && !recordResult(pendingResult)) {
