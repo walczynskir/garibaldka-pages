@@ -743,7 +743,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       confirmStart: started && !finished()
     });
     renderHelp({ heading: helpLabel, closeLabel: tr('Close') });
-    get('help-done').textContent = tr('Done');
     board();
     personal(get('opponent'), 1);
     personal(get('supply'), 0, acknowledge);
