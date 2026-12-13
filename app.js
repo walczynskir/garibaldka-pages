@@ -742,7 +742,8 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       label: prefs.language === 'pl' ? 'Nowa gra' : tr('New game'),
       confirmStart: started && !finished()
     });
-    get('help-title').textContent = helpLabel + ' · ' + gameName;
+    renderHelp({ heading: helpLabel + ' · ' + gameName, closeLabel: tr('Close') });
+    get('help-done').textContent = tr('Done');
     board();
     personal(get('opponent'), 1);
     personal(get('supply'), 0, acknowledge);
@@ -893,7 +894,10 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     }
   };
   get('contrast').onclick = () => { prefs.contrast = !prefs.contrast; save(); render(); };
-  get('help-button').onclick = () => get('help').showModal();
+  const renderHelp = GamesChestHelpDialog.mount(get('help'), {
+    opener: get('help-button'),
+    restoreFocus: () => GamesChestToolbar.focus(get('help-button')),
+  });
   const gameSettings = mountSettingsDialog(get('settings'), {
     opener: get('settings-button'),
     restoreFocus: () => GamesChestToolbar.focus(get('settings-button')),
@@ -902,7 +906,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   get('settings').addEventListener('close', () => {
     scheduleComputer();
   });
-  get('help').addEventListener('close', () => GamesChestToolbar.focus(get('help-button')));
   get('game-picker').addEventListener('close', () => GamesChestToolbar.focus(get('game-picker-button')));
   get('settings-save-retry').onclick = () => {
     save();

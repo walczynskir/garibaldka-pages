@@ -424,15 +424,3 @@ body.large.table-only .supply button.playing-card:not(.tile) {
   }
   .table-only .solitaire .game-toolbar:has(#undo:not([hidden])) .game-tools { gap: 0; }
 }
-
-#help { width: min(680px, calc(100% - 24px)); }
-#help .dialog-heading {
-  position: sticky;
-  top: -25px;
-  background: var(--paper);
-  padding-block: 8px;
-  z-index: 1;
-}
-#help-content h3 { font-size: 1.05em; margin-block: 1em .3em; }
-#help-content p { margin-block: 0 .8em; }
-#help-content { overflow-wrap: anywhere; }

@@ -48,6 +48,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
 <link rel="stylesheet" href="garibaldka.css?v=1.15.4">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.40.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.20.1"></script>
 <script defer src="welcome-content.js"></script>
 <script src="vendor/games-chest-ui/shared-theme-gallery.js?v=0.31.0"></script>
@@ -113,7 +114,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.16.2</span>
+    <span id="footer-version" translate="no">v1.16.3</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -298,12 +299,11 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
   <div class="settings-backup-actions"><button value="cancel" id="cancel-progress" class="gc-dialog-button"></button><button type="button" id="restore-progress" class="primary gc-dialog-button"></button></div>
  </form>
 </dialog>
-<dialog id="help" aria-labelledby="help-title">
+<dialog id="help">
+  <div id="help-content" translate="no"></div>
+  <p data-save-help translate="no"></p>
   <form method="dialog">
-    <div class="dialog-heading"><h2 id="help-title" translate="no">How to play</h2><button aria-label="Close" class="gc-dialog-button gc-dialog-close">×</button></div>
-    <div id="help-content" translate="no"></div>
-    <p data-save-help translate="no"></p>
-    <button class="primary gc-dialog-button">Done</button>
+    <button id="help-done" class="primary gc-dialog-button" translate="no"></button>
   </form>
 </dialog>
 <script src="locales.js"></script>
@@ -322,6 +322,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script src="statistics-reset.js?v=1.6.2"></script><script src="vendor/games-chest-ui/solitaire-board.js?v=0.7.0"></script><script src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
+<script src="vendor/games-chest-ui/help-dialog.js"></script>
 <script type="module" src="app.js?v=1.16.1"></script>
 <script type="module" src="vendor/games-chest-ui/game-header.js?v=0.15.2"></script>
 </body>
