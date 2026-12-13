@@ -742,7 +742,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       label: prefs.language === 'pl' ? 'Nowa gra' : tr('New game'),
       confirmStart: started && !finished()
     });
-    renderHelp({ heading: helpLabel + ' · ' + gameName, closeLabel: tr('Close') });
+    renderHelp({ heading: helpLabel, closeLabel: tr('Close') });
     get('help-done').textContent = tr('Done');
     board();
     personal(get('opponent'), 1);
