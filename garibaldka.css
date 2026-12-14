@@ -236,7 +236,6 @@ body.large .reserve-faces .playing-card {
 body.table-only .solitaire.gc-game-page__main {
   --gc-page-fullscreen-rows: auto minmax(0, 1fr);
   justify-items: center;
-  background-color: var(--bg);
 }
 body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .game) {
   width: min(100%, 1080px);

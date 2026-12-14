@@ -706,7 +706,11 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     const grove = prefs.theme === 'orange-grove' && !prefs.contrast;
     document.documentElement.dataset.theme = prefs.contrast ? 'contrast' : paletteFor(prefs.theme);
     document.documentElement.dataset.gcPalette = prefs.contrast ? 'contrast' : prefs.theme === 'night-sky' ? 'navy' : prefs.theme;
-    document.documentElement.dataset.scenicReward = prefs.contrast ? '' : prefs.theme;
+    if (!prefs.contrast && GaribaldkaBackup.rewardIds.includes(prefs.theme)) {
+      document.documentElement.dataset.scenicReward = prefs.theme;
+    } else {
+      delete document.documentElement.dataset.scenicReward;
+    }
     document.documentElement.classList.toggle('garden-theme', garden);
     document.documentElement.classList.toggle('tangerine-grove-theme', grove);
     document.body.classList.toggle('large', prefs.large);
