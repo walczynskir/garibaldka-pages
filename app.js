@@ -909,7 +909,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   get('settings').addEventListener('close', () => {
     scheduleComputer();
   });
-  get('game-picker').addEventListener('close', () => GamesChestToolbar.focus(get('game-picker-button')));
   get('settings-save-retry').onclick = () => {
     save();
     render();

@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="progress.css?v=1.16.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/progress-overview.css?v=0.62.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css">
-<link rel="stylesheet" href="games-chest-menu.css?v=1.14.3"><script defer src="games-chest-menu.js?v=1.9.1" data-game="garibaldka"></script>
+<link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=0.63.0"><script defer src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="garibaldka"></script>
 <script>
 if (!new URLSearchParams(location.search).has('miniatura')) {
   const analytics = document.createElement('script');
@@ -48,7 +48,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.56.1">
 <link rel="stylesheet" href="garibaldka.css?v=1.16.7">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
-<link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.62.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.63.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.20.1"></script>
 <script defer src="welcome-content.js"></script>
@@ -115,18 +115,11 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.16.13</span>
+    <span id="footer-version" translate="no">v1.16.14</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
-<dialog id="game-picker" aria-labelledby="game-picker-title" translate="no">
-  <div class="game-picker-header">
-    <h2 id="game-picker-title">Inne gry</h2>
-    <form method="dialog"><button id="game-picker-close" type="submit" aria-label="Zamknij" autofocus class="gc-dialog-button gc-dialog-close">×</button></form>
-  </div>
-  <ul id="game-picker-list" aria-labelledby="game-picker-title"></ul>
-  <a class="all-games game-picker-link" href="https://games-chest.com/">Wszystkie gry</a>
-</dialog>
+<dialog id="game-picker" translate="no"></dialog>
 <dialog id="statistics" translate="no">
   <dl id="statistics-metrics"></dl>
   <h3 id="statistics-recent-title"></h3>
@@ -320,7 +313,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script src="statistics-reset.js?v=1.6.2"></script><script src="vendor/games-chest-ui/solitaire-board.js?v=0.7.0"></script><script src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-<script src="vendor/games-chest-ui/dialog-window.js?v=0.62.0"></script>
+<script src="vendor/games-chest-ui/dialog-window.js?v=0.63.0"></script>
 <script src="vendor/games-chest-ui/help-dialog.js"></script>
 <script type="module" src="app.js?v=1.16.10"></script>
 <script type="module" src="vendor/games-chest-ui/game-header.js?v=0.15.2"></script>
