@@ -39,7 +39,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.26.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.25.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.65.1">
-<link rel="stylesheet" href="settings.css?v=1.14.23">
+<link rel="stylesheet" href="settings.css?v=1.16.17">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=0.56.1">
 <script defer src="vendor/games-chest-ui/shared-footer.js"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/game-update.css">
@@ -48,7 +48,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.56.1">
 <link rel="stylesheet" href="garibaldka.css?v=1.16.7">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
-<link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.65.1">
+<link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.67.2">
 <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
 <script defer src="welcome-content.js"></script>
@@ -115,7 +115,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.16.16</span>
+    <span id="footer-version" translate="no">v1.16.17</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -283,15 +283,15 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
     </div>
   </form>
 </dialog>
-<dialog id="confirm-progress" aria-labelledby="progress-import-title" aria-describedby="progress-import-description" translate="no">
- <form method="dialog">
-  <h2 id="progress-import-title"></h2>
-  <p id="progress-import-description"></p>
+<dialog id="confirm-progress" translate="no">
+  <p id="progress-import-description" data-gc-confirmation-description></p>
   <p id="progress-import-stats"></p>
   <p id="progress-import-note"></p>
   <p id="progress-import-error" role="alert" hidden></p>
-  <div class="settings-backup-actions"><button value="cancel" id="cancel-progress" class="gc-dialog-button"></button><button type="button" id="restore-progress" class="primary gc-dialog-button"></button></div>
- </form>
+  <div data-gc-dialog-footer>
+    <button type="button" class="gc-dialog-button" id="cancel-progress" data-gc-confirmation-cancel></button>
+    <button type="button" class="primary gc-dialog-button" id="restore-progress" data-gc-confirmation-accept></button>
+  </div>
 </dialog>
 <dialog id="help">
   <div id="help-content" translate="no"></div>
@@ -310,12 +310,12 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script src="vendor/games-chest-ui/shared-progress-backup.js"></script>
 <script src="preferences-strings.js?v=1.3.0"></script>
 <script src="progress-backup.js?v=1.12.0"></script>
-<script src="statistics-reset.js?v=1.6.2"></script><script src="vendor/games-chest-ui/solitaire-board.js?v=0.7.0"></script><script src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
+<script src="vendor/games-chest-ui/statistics-reset.js?v=0.67.2"></script><script src="vendor/games-chest-ui/solitaire-board.js?v=0.7.0"></script><script src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-<script src="vendor/games-chest-ui/dialog-window.js?v=0.63.0"></script>
+<script src="vendor/games-chest-ui/dialog-window.js?v=0.67.2"></script>
 <script src="vendor/games-chest-ui/help-dialog.js"></script>
-<script type="module" src="app.js?v=1.16.10"></script>
+<script type="module" src="app.js?v=1.16.17"></script>
 <script type="module" src="vendor/games-chest-ui/game-header.js?v=0.15.2"></script>
 </body>
 </html>

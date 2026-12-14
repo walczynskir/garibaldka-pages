@@ -582,25 +582,89 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   function backupError(code){const indexes={invalid:8,game:9,version:10,read:11,write:12,export:13};backupStatus=(preferencesTransferStrings[prefs.language]??preferencesTransferStrings.en)[indexes[code]??8];renderBackup();}
   get('export-preferences').onclick=()=>{try{const text=GamesChestBackup.stringify(prefs,currentProgress(),backupSchema);const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='garibaldka-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{backupError('export');}};
   get('import-preferences').onclick=()=>get('preferences-file').click();
-  get('preferences-file').onchange=async()=>{const input=get('preferences-file'),file=input.files[0];input.value='';if(!file)return;try{if(file.size>GamesChestBackup.maxBytes)throw Error('invalid');let text;try{text=await file.text();}catch{throw Object.assign(Error(),{code:'read'});}backupCandidate=GamesChestBackup.parse(text,backupSchema);const c=backupCopy(),merged=GaribaldkaBackup.merge(currentProgress(),backupCandidate.progress);get('progress-import-title').textContent=c[5];get('progress-import-description').textContent=c[6];get('progress-import-stats').textContent=c[12]+': '+c[9]+' '+wins+' / '+merged.wins+' · '+c[10]+' '+Object.values(results).filter(r=>r.outcome==='loss').length+' / '+Object.values(merged.records).filter(r=>r.outcome==='loss').length+' · '+c[11]+' '+earnedThemes().length+' / '+merged.unlockedThemes.length;get('progress-import-note').textContent=c[14];get('cancel-progress').textContent=c[7];get('restore-progress').textContent=c[8];get('progress-import-error').hidden=true;get('confirm-progress').showModal();}catch(e){backupCandidate=undefined;backupError(e.code??'invalid');}};
-  get('restore-progress').onclick=()=>{if(!backupCandidate)return;try{
-    if(backupRecoveryFailed){GaribaldkaBackup.recover(localStorage);backupRecoveryFailed=false;}
-    const incoming = backupCandidate.progress;
-    const previouslyFree = backupCandidate.preferences.theme;
-    const restored = retiredFreeThemes.includes(previouslyFree)
-      ? { ...incoming, unlockedThemes: [...new Set([...incoming.unlockedThemes, previouslyFree])] }
-      : incoming;
-    const merged=GaribaldkaBackup.merge(currentProgress(),restored);
-    const imported=GamesChestPreferences.resolveTheme(backupCandidate.preferences,prefs.theme,id=>Object.hasOwn(themes,id),id=>merged.unlockedThemes.includes(id)||!rewards[id]);
-    const nextPrefs={...prefs,...imported.preferences};
-    GaribaldkaBackup.commit(localStorage,{[prefsKey]:JSON.stringify(nextPrefs),[winsKey]:JSON.stringify(merged.wins),[resultsKey]:JSON.stringify(merged.records),'garibaldka.unlocks.v1':JSON.stringify(merged.unlockedThemes)});
-    Object.assign(prefs,nextPrefs);Object.assign(results,merged.records);wins=merged.wins;unlockedThemes=merged.unlockedThemes;
-    for(const name of Object.keys(backupSchema.options)){const control=get(name);if(control.type==='checkbox')control.checked=prefs[name];else control.value=prefs[name];}
-    get('language').value=prefs.language;get('large').checked=prefs.large;
-    backupStatus=backupCopy()[4]+(imported.skipped?' '+(preferencesTransferStrings[prefs.language]??preferencesTransferStrings.en)[imported.skipped==='locked'?6:7]:'');
-    backupCandidate=undefined;get('confirm-progress').close();render();
-  }catch{backupRecoveryFailed=Boolean(localStorage.getItem('garibaldka.backup-transaction.v1'));get('progress-import-error').textContent=(preferencesTransferStrings[prefs.language]??preferencesTransferStrings.en)[12];get('progress-import-error').hidden=false;}};
-  get('confirm-progress').addEventListener('close',()=>{backupCandidate=undefined;get('import-preferences').focus();});
+  const backupDialog = get('confirm-progress');
+  const openBackupConfirmation = GamesChestDialogWindow.mountConfirmation(backupDialog, {
+    beforeConfirm: restoreBackup,
+  });
+  get('preferences-file').onchange = async () => {
+    const input = get('preferences-file');
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      if (file.size > GamesChestBackup.maxBytes) throw Error('invalid');
+      const source = await file.text().catch(() => { throw Object.assign(Error(), { code: 'read' }); });
+      if (!get('settings').open || backupDialog.open) return;
+      backupCandidate = GamesChestBackup.parse(source, backupSchema);
+      const copy = backupCopy();
+      const merged = GaribaldkaBackup.merge(currentProgress(), backupCandidate.progress);
+      const losses = records => Object.values(records).filter(record => record.outcome === 'loss').length;
+      get('progress-import-description').textContent = copy[6];
+      get('progress-import-stats').textContent = copy[12] + ': ' + [
+        copy[9] + ' ' + wins + ' / ' + merged.wins,
+        copy[10] + ' ' + losses(results) + ' / ' + losses(merged.records),
+        copy[11] + ' ' + earnedThemes().length + ' / ' + merged.unlockedThemes.length,
+      ].join(' · ');
+      get('progress-import-note').textContent = copy[14];
+      get('cancel-progress').textContent = copy[7];
+      get('restore-progress').textContent = copy[8];
+      get('progress-import-error').hidden = true;
+      openBackupConfirmation({ opener: get('import-preferences'), heading: copy[5], closeLabel: tr('Close') });
+    } catch (error) {
+      backupCandidate = undefined;
+      backupError(error.code ?? 'invalid');
+    }
+  };
+  function restoreBackup() {
+    if (!backupCandidate) return false;
+    try {
+      if (backupRecoveryFailed) {
+        GaribaldkaBackup.recover(localStorage);
+        backupRecoveryFailed = false;
+      }
+      const incoming = backupCandidate.progress;
+      const previouslyFree = backupCandidate.preferences.theme;
+      const restored = retiredFreeThemes.includes(previouslyFree)
+        ? { ...incoming, unlockedThemes: [...new Set([...incoming.unlockedThemes, previouslyFree])] }
+        : incoming;
+      const merged = GaribaldkaBackup.merge(currentProgress(), restored);
+      const imported = GamesChestPreferences.resolveTheme(backupCandidate.preferences, prefs.theme,
+        id => Object.hasOwn(themes, id), id => merged.unlockedThemes.includes(id) || !rewards[id]);
+      const nextPrefs = { ...prefs, ...imported.preferences };
+      GaribaldkaBackup.commit(localStorage, {
+        [prefsKey]: JSON.stringify(nextPrefs),
+        [winsKey]: JSON.stringify(merged.wins),
+        [resultsKey]: JSON.stringify(merged.records),
+        'garibaldka.unlocks.v1': JSON.stringify(merged.unlockedThemes),
+      });
+      Object.assign(prefs, nextPrefs);
+      Object.assign(results, merged.records);
+      wins = merged.wins;
+      unlockedThemes = merged.unlockedThemes;
+      for (const name of Object.keys(backupSchema.options)) {
+        const control = get(name);
+        if (control.type === 'checkbox') control.checked = prefs[name];
+        else control.value = prefs[name];
+      }
+      get('language').value = prefs.language;
+      get('large').checked = prefs.large;
+      const messages = preferencesTransferStrings[prefs.language] ?? preferencesTransferStrings.en;
+      backupStatus = [backupCopy()[4], imported.skipped && messages[imported.skipped === 'locked' ? 6 : 7]]
+        .filter(Boolean).join(' ');
+      return true;
+    } catch {
+      backupRecoveryFailed = Boolean(localStorage.getItem('garibaldka.backup-transaction.v1'));
+      const error = get('progress-import-error');
+      error.textContent = (preferencesTransferStrings[prefs.language] ?? preferencesTransferStrings.en)[12];
+      error.hidden = false;
+      error.scrollIntoView({ block: 'nearest' });
+      return false;
+    }
+  }
+  backupDialog.addEventListener('close', () => {
+    backupCandidate = undefined;
+    if (backupDialog.returnValue === 'confirm') render();
+  });
 
   function renderSettings() {
     gameSettings.render(prefs.language);
