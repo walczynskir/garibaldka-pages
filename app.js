@@ -1,4 +1,4 @@
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.31.1';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
@@ -607,7 +607,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     renderBackup();
     const copy = settingsDialogStrings[prefs.language] ?? settingsDialogStrings.en;
     get('settings-title').textContent = tr('Settings');
-    get('settings-dismiss').setAttribute('aria-label', tr('Close'));
     get('settings-autosave').textContent = copy.autosave;
     const error = get('settings-save-error');
     if (error.hidden && !saved && get('settings').open) {
@@ -902,6 +901,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     restoreFocus: () => GamesChestToolbar.focus(get('help-button')),
   });
   const gameSettings = mountSettingsDialog(get('settings'), {
+    sharedWindow: true,
     opener: get('settings-button'),
     restoreFocus: () => GamesChestToolbar.focus(get('settings-button')),
     onOpen: () => { renderSettings(); queueMicrotask(scheduleComputer); },
