@@ -864,7 +864,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     uk: 'Почати нову партію? Поточну партію буде зараховано як поразку.'
   };
   const confirmation = get('confirm-game');
-  const showConfirmation = GamesChestNewGameDialog.mount(confirmation);
+  const showConfirmation = GamesChestNewGameDialog.mount(confirmation, { sharedWindow: true });
   function confirmGameAction(action, opener) {
     const settlement = action === 'settle' ? engine.settlementAvailability(state) : null;
     const texts = settlementLabels();
