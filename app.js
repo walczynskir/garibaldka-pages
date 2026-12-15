@@ -39,7 +39,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
       })),
       featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
-      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.12.4`, label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.16.18`, label),
       choose: applyTheme, onClose: scheduleComputer
     });
   }
