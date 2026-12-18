@@ -74,7 +74,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   let gameId = savedGame?.gameId ?? newGameId();
   let rewarded = savedGame?.rewarded ?? (engine.resultWinner(state) === 0);
   let selected;
-  let lastCardClick;
   let saved = !backupRecoveryFailed;
   let computerTimer;
   let computerFlight;
@@ -93,7 +92,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   const humanCanPlay = () => state.turn === human && !state.pending && !finished();
   const messages = () => opponentStrings[prefs.language] ?? opponentStrings.en;
   const ref = (group, index) => ({ group, index });
-  const key = pile => pile.group + pile.index;
+  const key = pile => pile.group + pile.index + (pile.count > 1 ? '-' + pile.count : '');
   const label = index => (garibaldkaStrings[prefs.language] ?? garibaldkaStrings.en)[index];
   const tr = text => i18n.text(text, prefs.language);
   const stopActionLabel = () => (settingsGroupStrings[prefs.language] ?? settingsGroupStrings.en).stop;
@@ -129,7 +128,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
 
   function update(run, { computerMove, selectDrawn = false, record = false } = {}) {
     stopReady = false;
-    lastCardClick = undefined;
+    stack.reset();
     const previouslyFinished = finished();
     const oldWinner = engine.resultWinner(state);
     const wasWaitingForStop = waitingForStopAcknowledgment();
@@ -376,34 +375,39 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     }
   }
 
-  function choose(pile, pointerClick) {
-    if (!humanCanPlay()) return;
-    const time = performance.now();
-    const id = key(pile);
-    const doubleClick = pointerClick && lastCardClick?.id === id && time - lastCardClick.time < 450;
-    lastCardClick = pointerClick && !doubleClick ? { id, time } : undefined;
-    const lockedToDrawn = prefs.lockDrawn && selected?.group === 'drawn';
-    if (doubleClick && (!lockedToDrawn || key(selected) === id)) {
+  const stack = GamesChestCardStack.mount(get('tableau').closest('.game'), {
+    key, doubleTapMs: 450,
+    onSelect(next, pile) {
+      if (!humanCanPlay()) return;
+      if (state.players[human].drawn.length && (pile.group !== 'drawn' || prefs.lockDrawn)) return;
+      selected = next;
+      render();
+    },
+    onDoubleTap(pile) {
+      if (!humanCanPlay()) return false;
       const to = engine.quickFoundation(state, pile);
-      if (to) {
-        update(() => applyAction({ type: 'move', from: pile, to }), { record: true });
+      if (!to) return false;
+      update(() => applyAction({ type: 'move', from: pile, to }), { record: true });
+      return true;
+    },
+    onMove(from, to) {
+      if (!humanCanPlay()) return;
+      if (from.count > 1) {
+        const plan = engine.rowTransfer(state, from, to);
+        if (!plan.length) return;
+        update(() => {
+          for (const step of plan) applyAction(step);
+          return 'played';
+        }, { record: true });
         return;
       }
+      if (from.group === 'drawn' && to.group === 'waste' && to.index === human && state.players[human].drawn.length) {
+        update(() => applyAction({ type: 'end' }), { record: true });
+      } else if (engine.canMove(state, from, to)) {
+        update(() => applyAction({ type: 'move', from, to }), { record: true });
+      }
     }
-    if (canDiscard(pile)) {
-      update(() => applyAction({ type: 'end' }), { record: true });
-      return;
-    }
-    if (selected && engine.canMove(state, selected, pile)) {
-      update(() => applyAction({ type: 'move', from: selected, to: pile }), { record: true });
-      return;
-    }
-    if (state.players[human].drawn.length && (pile.group !== 'drawn' || prefs.lockDrawn)) return;
-    const own = pile.index === state.turn && ['reserve','drawn'].includes(pile.group);
-    selected = (own || pile.group === 'rows') && pileCards(pile).length &&
-      (!selected || key(selected) !== key(pile)) ? pile : undefined;
-    render();
-  }
+  });
 
   function cardNode(card, name, pile, count = 0) {
     const pending = state.turn === computer ? state.pending?.action : null;
@@ -416,17 +420,22 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       card = pile.group === 'reserve' ? engine.visibleReserve(state, pile.index).at(-2) : undefined;
       count--;
     }
-    const control = pile ? button('', event => choose(pile, event.detail > 0), key(pile)) : undefined;
+    const control = pile ? button('', null, key(pile)) : undefined;
     const node = boardView.card(card, control);
     node.classList.toggle('stop-preview', Boolean(preview));
     node.classList.toggle('stop-preview-source', Boolean(source));
     node.classList.toggle('stacked', count > 1);
     if (pile) {
-      const active = selected && key(selected) === key(pile);
-      node.setAttribute('aria-pressed', Boolean(active));
       node.setAttribute('aria-label', name + ' · ' + (card === undefined ? label(6) : face(card)));
-      node.classList.toggle('selected', Boolean(active));
-      node.classList.toggle('legal', prefs.showTargets && Boolean(canDiscard(pile) || (selected && engine.canMove(state, selected, pile))));
+      const own = pile.index === human && ['reserve', 'drawn'].includes(pile.group);
+      stack.bind(node, {
+        ref: pile, selected, value: card, count: pile.count ?? 1, showTargets: prefs.showTargets,
+        legal: !pile.count && (selected?.count > 1
+          ? engine.rowTransfer(state, selected, pile).length > 0
+          : Boolean(canDiscard(pile) || (selected && engine.canMove(state, selected, pile)))),
+        movable: humanCanPlay() && card !== undefined && (own || pile.group === 'rows')
+          && (!state.players[human].drawn.length || pile.group === 'drawn')
+      });
       node.disabled = !humanCanPlay();
     }
     return node;
@@ -435,10 +444,12 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   function board() {
     const pending = state.turn === computer ? state.pending?.action : null;
     const incomingRow = pending?.type === 'move' && pending.to.group === 'rows' ? pending.to.index : -1;
+    const movable = state.rows.map((_, i) => humanCanPlay() && !state.players[human].drawn.length
+      ? engine.sequenceLength(state, i) : 1);
     boardView.tableau(get('tableau'), { rows: state.rows, goals: state.goals, incomingRow }, (card, target, covered) => {
-      if (covered) return cardNode(card);
+      if (covered && (target.count < 2 || target.count > movable[target.index])) return cardNode(card);
       const name = label(target.group === 'rows' ? 4 : 5) + ' ' + (target.index + 1);
-      return cardNode(card, name, target);
+      return cardNode(card, covered ? name + ' · ×' + target.count : name, target);
     });
   }
 

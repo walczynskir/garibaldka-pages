@@ -301,7 +301,33 @@
     return [];
   }
 
-  function findRowTransfer(state, refs, source, target) {
+  // A multi-card gesture requests a series of ordinary plays. Do not skip a
+  // compulsory foundation play, even if it is revealed midway through a run.
+  function sequenceLength(state, index) {
+    const row = state.rows[index];
+    let count = Math.min(row.length, 1);
+    while (count < row.length) {
+      const high = row.at(-count - 1), low = row.at(-count);
+      if (rank(high) !== rank(low) + 1 || color(high) === color(low)) break;
+      count++;
+    }
+    return count;
+  }
+
+  function rowTransfer(state, from, to) {
+    if (state.pending || state.winner !== null || state.stalled || state.abandoned ||
+        state.players[state.turn].drawn.length || from.group !== 'rows' || to.group !== 'rows' ||
+        from.index === to.index || to.count || !Number.isInteger(from.count) ||
+        from.count < 2 || from.count > sequenceLength(state, from.index)) return [];
+    const moving = state.rows[from.index].slice(-from.count);
+    const last = top(state.rows[to.index]);
+    if (last === undefined ? state.kingsOnly && rank(moving[0]) !== 13
+      : rank(moving[0]) + 1 !== rank(last) || color(moving[0]) === color(last)) return [];
+    const rows = refs('rows');
+    return findRowTransfer(state, rows, moving, to, true) ?? [];
+  }
+
+  function findRowTransfer(state, refs, source, target, forPlayer = false) {
     const moving = new Set(source);
     const destination = [...pile(state, target), ...source].join(',');
     const signature = rows => rows.map(row => row.join(',')).join('|');
@@ -312,11 +338,13 @@
       if (rows[target.index].join(',') === destination) return moves;
       if (moves.length >= 10) continue;
       const view = { ...state, rows };
-      const firstEmpty = rows.findIndex(row => !row.length);
+      if (forPlayer && requiredMoves(view).length) continue;
+      const firstEmpty = rows.findIndex((row, i) => !row.length && (!forPlayer || i !== target.index));
       for (const from of refs) {
         if (!moving.has(top(rows[from.index]))) continue;
         for (const to of refs) {
-          if ((!rows[to.index].length && to.index !== firstEmpty) || !canMove(view, from, to)) continue;
+          if (!rows[to.index].length && to.index !== firstEmpty && !(forPlayer && to.index === target.index)) continue;
+          if (!canMove(view, from, to)) continue;
           const next = rows.slice();
           next[from.index] = rows[from.index].slice(0, -1);
           next[to.index] = [...rows[to.index], top(rows[from.index])];
@@ -441,7 +469,7 @@
     if (!enabled && state.pending && !keepReview) return resolveChallenge(state, 1 - state.turn);
   }
 
-  const engine = { rank, suit, color, deal, canMove, requiredMoves, play, resolveChallenge, computerAction, preferredFoundationIndex, setKingsOnly, setStrict, quickFoundation, cardsRemaining, resultWinner, settlementAvailability, proposeSettlement, declineSettlement, visibleReserve, setReservePriority };
+  const engine = { rank, suit, color, deal, canMove, sequenceLength, rowTransfer, requiredMoves, play, resolveChallenge, computerAction, preferredFoundationIndex, setKingsOnly, setStrict, quickFoundation, cardsRemaining, resultWinner, settlementAvailability, proposeSettlement, declineSettlement, visibleReserve, setReservePriority };
   if (typeof module === 'object') module.exports = engine;
   else root.GaribaldkaEngine = engine;
 })(globalThis);

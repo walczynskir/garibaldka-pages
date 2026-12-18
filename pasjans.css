@@ -31,11 +31,6 @@
 }
 
 button.playing-card.empty { background: transparent; border-style: dashed; }
-button.playing-card.selected, button.playing-card.legal {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-button.playing-card.selected { background: var(--wash); }
 button.playing-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
 .supply > div { display: grid; justify-items: center; gap: 3px; }
 .supply button { min-height: 44px; }
