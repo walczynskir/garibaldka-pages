@@ -12,8 +12,6 @@
 .solitaire .game { padding: clamp(5px, 2vw, 20px); }
 .card-rows, .goals { display: grid; gap: 8px; }
 .goals { grid-template-columns: repeat(2, var(--card-width)); column-gap: 4px; }
-.card-row { display: flex; min-width: 0; }
-.left-rows .card-row { flex-direction: row-reverse; }
 .supply { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
 .playing-card, button.playing-card:not(.tile) {
   display: inline-grid;
@@ -31,12 +29,8 @@
   line-height: 1;
   text-align: center;
 }
-.card-row .playing-card { margin-inline-start: calc(-1 * var(--overlap, 0px)); }
-.card-row .playing-card:first-child { margin-inline-start: 0; }
 
 button.playing-card.empty { background: transparent; border-style: dashed; }
-button.playing-card.red:not(.tile), .playing-card.red { color: #a21832; }
-[data-theme="contrast"] .playing-card.red:not(.tile) { color: #830019; }
 button.playing-card.selected, button.playing-card.legal {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
@@ -48,37 +42,24 @@ button.playing-card:focus-visible { outline: 3px solid var(--ink); outline-offse
 @media (max-width: 520px) {
   .playing-card, button.playing-card:not(.tile) { font-size: 12px; }
 }
+.solitaire-board .card-row { --card-spacing: min(38px, var(--card-width) - 3px); }
 .solitaire-board {
   --card-width: clamp(25px, 5vw, 64px);
   container-type: inline-size;
-}
-.card-row {
-  container-type: inline-size;
-  --spread: min(38px, calc(var(--card-width) - 3px));
-  --step: min(var(--spread), calc((100% - var(--card-width)) / var(--covered-count)));
 }
 .solitaire-board .playing-card,
 .solitaire-board button.playing-card:not(.tile) {
   width: var(--card-width);
   height: max(34px, calc(var(--card-width) * 7 / 5));
 }
-.card-row .playing-card:not(:first-child) { margin-inline-start: calc(var(--step) - var(--card-width)); }
-.card-row .covered { overflow: hidden; white-space: nowrap; }
 .supply > button { align-self: end; }
 body.large .playing-card { font-size: 1.05rem; }
-body.large .card-row .covered { font-size: clamp(9px, 1.7vw, 16px); }
 .brand-logo { width: 40px; height: 40px; }
 @media (max-width: 380px) {
   .solitaire-board { --card-width: 23px; }
 
 }
 
-.left-rows .card-row .playing-card:not(:first-child) {
-  margin-inline-start: 0;
-  margin-inline-end: calc(var(--step) - var(--card-width));
-}
-.card-row .playing-card { position: relative; }
-.card-row button.playing-card { z-index: 1; }
 button.stock-card:not(.tile) {
   position: relative;
   border: 1px dashed var(--line);
@@ -96,18 +77,6 @@ button.stock-card:not(:disabled):focus-visible {
   outline-offset: 3px;
 }
 
-.playing-card { font-variant-numeric: tabular-nums; }
-.playing-card {
-  --rank-size: clamp(12px, 2.4vw, 24px);
-  --suit-size: clamp(13px, 2.6vw, 26px);
-}
-body.large .playing-card {
-  --rank-size: clamp(15px, 3vw, 28px);
-  --suit-size: clamp(16px, 3.2vw, 30px);
-}
-.card-rank { font-size: min(var(--rank-size), var(--face-fit, 100px)); }
-.card-suit { font-size: min(var(--suit-size), var(--face-fit, 100px)); }
-
 .stock-pile {
   position: relative;
   display: grid;
@@ -123,25 +92,4 @@ body.large .playing-card {
 .stock-pile.revealed-on-stock > button {
   position: relative;
   transform: translate(6px, 6px);
-}
-
-.playing-card:has(.card-rank):not(.tile) {
-  place-content: start;
-  padding: 5px 3px 0;
-}
-.left-rows .card-row .playing-card:has(.card-rank):not(.tile) {
-  justify-content: end;
-}
-/* The exposed strip in a fanned row must also fit two-digit ranks. */
-.solitaire-board .card-row .playing-card.covered {
-  --face-fit: max(1px, calc((min(var(--spread), (100cqi - var(--card-width)) / var(--covered-count)) - 2px) * .76));
-}
-.solitaire-board .card-row .playing-card:has(.card-rank):not(.tile) { padding-inline: 1px; }
-
-@media (max-width: 600px) {
-  .playing-card:has(.card-rank):not(.tile) {
-    align-content: center;
-    padding-block: 3px 1px;
-    line-height: 0.9;
-  }
 }

@@ -19,4 +19,3 @@
 [data-theme="classic"] .solitaire > .game {
   background: var(--palette-felt);
 }
-[data-theme="classic"] .solitaire .playing-card.red { color: #b22132; }

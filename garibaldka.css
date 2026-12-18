@@ -224,14 +224,6 @@ button.playing-card.stop-required-card {
   gap: .12em;
   padding: .2em;
 }
-.reserve-faces .playing-card {
-  --rank-size: .8em;
-  --suit-size: .85em;
-}
-body.large .reserve-faces .playing-card {
-  --rank-size: .9em;
-  --suit-size: .95em;
-}
 
 body.table-only .solitaire.gc-game-page__main {
   --gc-page-fullscreen-rows: auto minmax(0, 1fr);
@@ -274,25 +266,10 @@ body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .game) {
   min-height: 0;
   height: calc(var(--card-width) * 1.4);
 }
-.table-only .solitaire-board .playing-card:has(.card-rank):not(.tile) { padding-block: 1px 0; }
-.table-only .solitaire-board .playing-card {
-  --rank-size: calc(var(--card-width) * .43);
-  --suit-size: calc(var(--card-width) * .48);
-}
-body.large.table-only .solitaire-board .playing-card {
-  --rank-size: calc(var(--card-width) * .50);
-  --suit-size: calc(var(--card-width) * .52);
-}
 .table-only .supply { gap: 3px 8px; }
 .table-only .supply button.playing-card:not(.tile) {
   width: var(--supply-card-width);
   min-height: 0;
-  --rank-size: calc(var(--supply-card-width) * .43);
-  --suit-size: calc(var(--supply-card-width) * .48);
-}
-body.large.table-only .supply button.playing-card:not(.tile) {
-  --rank-size: calc(var(--supply-card-width) * .50);
-  --suit-size: calc(var(--supply-card-width) * .52);
 }
 .table-only .reserve-faces {
   width: 100%;
@@ -308,10 +285,6 @@ body.large.table-only .supply button.playing-card:not(.tile) {
   gap: 0;
   padding: 1px;
   overflow: hidden;
-  --face-fit: clamp(6px, calc(4em / var(--reserve-cover-count)), .9em);
-}
-.table-only .reserve-faces:has(.playing-card:nth-child(5)) .playing-card {
-  grid-auto-flow: row;
 }
 .table-only .table-messages { gap: 3px 6px; }
 .table-only .game :is(.table-messages button, .personal-actions button) { padding: .25em .6em; }
