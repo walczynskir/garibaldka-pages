@@ -50,6 +50,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.91.0">
 <link rel="stylesheet" href="garibaldka.css?v=1.17.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
+<link rel="stylesheet" href="vendor/games-chest-ui/level-slider.css?v=0.95.2">
 <link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.67.2">
 <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
@@ -58,7 +59,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.69.4">
 <link rel="stylesheet" href="vendor/games-chest-ui/contrast-control.css?v=0.15.2">
 <link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css?v=0.15.2">
-<link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.25.1">
+<link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.95.2">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css?v=0.13.10">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=0.25.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-welcome.css?v=0.65.1">
@@ -118,7 +119,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.17.0</span>
+    <span id="footer-version" translate="no">v1.18.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -133,7 +134,9 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <dialog id="confirm-game" aria-labelledby="confirm-game-title" aria-describedby="confirm-game-message" translate="no" class="gc-new-game-dialog">
   <form method="dialog" class="gc-new-game-dialog__layout">
     <div class="gc-new-game-dialog__header"><h2 id="confirm-game-title"></h2></div>
-    <div class="gc-new-game-dialog__body"><p id="confirm-game-message" data-gc-dialog-description></p></div>
+    <div class="gc-new-game-dialog__body"><p id="confirm-game-message" data-gc-dialog-description></p>
+      <div id="difficulty-field"></div>
+    </div>
     <div class="gc-new-game-dialog__footer"><div class="gc-new-game-dialog__actions"><button id="confirm-game-cancel" type="button" data-gc-dialog-cancel>Anuluj</button><button id="confirm-game-accept" class="primary" value="accept"></button></div></div>
   </form>
 </dialog>
@@ -150,19 +153,6 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
       </div>
     <fieldset class="settings-section">
       <legend id="settings-group-play" translate="no"></legend>
-      <div class="setting-item">
-        <div class="setting-row">
-          <label for="difficulty"><span class="setting-caption"><span id="difficulty-label" translate="no"></span><small class="setting-timing" data-setting-applies="now"></small></span></label>
-          <button class="setting-info gc-dialog-button" type="button" aria-expanded="false" aria-controls="difficulty-note" aria-labelledby="difficulty-label">ⓘ</button>
-        </div>
-        <div class="setting-select">
-          <select id="difficulty" translate="no">
-            <option value="easy"></option><option value="medium"></option>
-            <option value="high"></option><option value="expert"></option>
-          </select>
-        </div>
-        <p class="setting-description small muted" id="difficulty-note" translate="no" hidden></p>
-      </div>
       <div class="setting-item">
         <div class="setting-row">
           <label><input type="checkbox" id="kingsOnly"> <span class="setting-caption"><span id="kingsOnly-label" translate="no"></span><small class="setting-timing" data-setting-applies="now"></small></span></label>
@@ -303,7 +293,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script src="locales.js"></script>
 <script src="i18n.js"></script>
 <script src="engine.js?v=1.17.0"></script>
-<script src="strings.js?v=1.11.2"></script>
+<script src="strings.js?v=1.18.0"></script>
 <script src="vendor/games-chest-ui/shared-victory.js"></script>
 <script src="vendor/games-chest-ui/progress-overview.js?v=0.62.0"></script>
 <script src="progress.js?v=1.16.1"></script>
@@ -317,10 +307,11 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script src="vendor/games-chest-ui/solitaire-board.js?v=0.92.0"></script><script src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
+<script src="vendor/games-chest-ui/level-slider.js?v=0.95.2"></script>
 <script src="vendor/games-chest-ui/dialog-window.js?v=0.67.2"></script>
 <script src="vendor/games-chest-ui/help-dialog.js"></script>
 <script src="vendor/games-chest-ui/card-stack.js?v=0.92.0"></script>
-<script type="module" src="app.js?v=1.17.0"></script>
+<script type="module" src="app.js?v=1.18.0"></script>
 <script type="module" src="vendor/games-chest-ui/game-header.js?v=0.15.2"></script>
 </body>
 </html>

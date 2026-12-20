@@ -58,6 +58,9 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   const savedGame = read(gameKey);
   let state = savedGame?.state ?? savedGame ?? engine.deal(prefs);
   const activeRules = Object.fromEntries(['strict','kingsOnly','reservePriority'].map(k=>[k,state[k] ?? prefs[k]]));
+  const difficulties = ['easy', 'medium', 'high', 'expert'];
+  if (!difficulties.includes(prefs.difficulty)) prefs.difficulty = 'medium';
+  let activeDifficulty = difficulties.includes(savedGame?.activeDifficulty) ? savedGame.activeDifficulty : prefs.difficulty;
   const history = savedGame?.history ?? [];
   const future = savedGame?.future ?? [];
   let lastWinner = savedGame?.lastWinner ?? null;
@@ -81,8 +84,8 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   let orientationLocked = false;
   const speedFactors = { slow: 1.6, normal: 1, fast: 0.6 };
   const motionTime = ms => ms * (speedFactors[prefs.animationSpeed] ?? 1);
-  const overlooksOpportunity = () => Math.random() < ({ easy: .25, medium: .10 }[prefs.difficulty] ?? 0);
-  const overlooksRow = () => Math.random() < ({ easy: .08, medium: .03 }[prefs.difficulty] ?? 0);
+  const overlooksOpportunity = () => Math.random() < ({ easy: .25, medium: .10 }[activeDifficulty] ?? 0);
+  const overlooksRow = () => Math.random() < ({ easy: .08, medium: .03 }[activeDifficulty] ?? 0);
   const human = 0;
   const computer = 1;
   const finished = () => state.winner !== null || state.stalled || state.abandoned;
@@ -107,7 +110,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     try {
       if (backupRecoveryFailed) throw Error('Recovery required');
       localStorage.setItem('garibaldka.unlocks.v1', JSON.stringify(earnedThemes()));
-      localStorage.setItem(gameKey, JSON.stringify({ state, history, future, rewarded, lastWinner, gameId, started, pendingResult }));
+      localStorage.setItem(gameKey, JSON.stringify({ state, history, future, rewarded, lastWinner, gameId, started, pendingResult, activeDifficulty }));
       localStorage.setItem(prefsKey, JSON.stringify(prefs));
       localStorage.setItem(winsKey, JSON.stringify(wins));
       saved = true;
@@ -307,7 +310,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     if (state.turn === computer) {
       computerTimer = setTimeout(() => {
         const { continuation, ...action } = engine.computerAction(
-          state, state.computerContinuation, overlooksOpportunity(), prefs.difficulty, overlooksOpportunity, overlooksRow);
+          state, state.computerContinuation, overlooksOpportunity(), activeDifficulty, overlooksOpportunity, overlooksRow);
         playComputerMove(action, () => {
           state.computerContinuation = continuation;
           return engine.play(state, action, reviewsComputerMove(action));
@@ -569,8 +572,9 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       ? endingLabels()[4] : stallLabels[prefs.language] ?? stallLabels.en;
     return reason + ' ' + result + ' · ' + remainingCounts();
   }
+  const newGameLabel = () => prefs.language === 'pl' ? 'Nowa gra' : tr('New game');
   const updateNewGame = GamesChestNewGame.mount(get('new-game-controls'), {
-    startId: 'new-game', dialog: get('confirm-game')
+    startId: 'new-game', optionsId: 'new-options', dialog: get('confirm-game')
   });
   const refreshToolbar = GamesChestToolbar.mount(document.querySelector('.game-toolbar'));
 
@@ -583,7 +587,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   const backupSchema = {game:'garibaldka',languages:i18n.languages,options:{},validProgress:GaribaldkaBackup.validProgress};
   for(const name of ['strict','reservePriority','falseStopPenalty','kingsOnly','showUndo','showCounts','showMoveLog','showTargets','lockDrawn','distinguishDecks'])backupSchema.options[name]=v=>typeof v==='boolean';
   backupSchema.options.stopWindow=v=>['unlimited','2000','4000','7000'].includes(v);
-  backupSchema.options.difficulty=v=>['easy','medium','high','expert'].includes(v);
+  backupSchema.options.difficulty=v=>difficulties.includes(v);
   backupSchema.options.animationSpeed=v=>['slow','normal','fast'].includes(v);
   function earnedThemes(){return GaribaldkaBackup.rewardIds.filter(id=>unlockedThemes.includes(id)||wins>=(rewards[id]??0));}
   const currentProgress=()=>({wins,records:{...results,...read(resultsKey)},unlockedThemes:earnedThemes()});
@@ -653,6 +657,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       wins = merged.wins;
       unlockedThemes = merged.unlockedThemes;
       for (const name of Object.keys(backupSchema.options)) {
+        if (name === 'difficulty') continue;
         const control = get(name);
         if (control.type === 'checkbox') control.checked = prefs[name];
         else control.value = prefs[name];
@@ -760,9 +765,8 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     get('showTargets-label').textContent = targetsLabel;
     get('showTargets-note').textContent = targetsNote;
     const levels = difficultyStrings[prefs.language] ?? difficultyStrings.en;
-    for (const [id, index] of [['difficulty-label',0], ['difficulty-note',1],
-      ['falseStopPenalty-label',6], ['falseStopPenalty-note',7]]) get(id).textContent = levels[index];
-    [...get('difficulty').options].forEach((option, index) => { option.textContent = levels[index + 2]; });
+    get('falseStopPenalty-label').textContent = levels[6];
+    get('falseStopPenalty-note').textContent = levels[7];
     const stopLabels = stopStrings[prefs.language] ?? stopStrings.en;
     get('stopWindow-label').textContent = stopLabels[2];
     const [unlimitedLabel, unlimitedNote] = unlimitedStopStrings[prefs.language] ?? unlimitedStopStrings.en;
@@ -817,7 +821,8 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     setToolbarLabel(get('help-button'), helpLabel);
     setToolbarLabel(get('settings-button'), tr('Settings'));
     updateNewGame({
-      label: prefs.language === 'pl' ? 'Nowa gra' : tr('New game'),
+      label: newGameLabel(),
+      optionsLabel: [newGameLabel(), levels[0]].join(' · '),
       confirmStart: started && !finished()
     });
     renderHelp({ heading: helpLabel, closeLabel: tr('Close') });
@@ -858,7 +863,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   if (locked(prefs.theme) || !Object.hasOwn(themes, prefs.theme)) prefs.theme = 'classic';
   const updateThemeTrigger = GamesChestThemeGallery.mountTrigger(get('theme'), { dialog: get('theme-gallery'), open: openGallery });
 
-  for (const name of ['language','large','strict','kingsOnly','showUndo','showCounts','showMoveLog','animationSpeed','showTargets','lockDrawn','distinguishDecks','stopWindow','difficulty','falseStopPenalty','reservePriority']) {
+  for (const name of ['language','large','strict','kingsOnly','showUndo','showCounts','showMoveLog','animationSpeed','showTargets','lockDrawn','distinguishDecks','stopWindow','falseStopPenalty','reservePriority']) {
     const node = get(name);
     const checkbox = node.type === 'checkbox';
     if (checkbox) node.checked = prefs[name];
@@ -904,7 +909,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     GaribaldkaProgress.paintStats(prefs.language, statisticsReset.records(Object.entries(results)).map(([, result]) => result).sort((a, b) => a.endedAt - b.endedAt));
   }
 
-  function startNewGame() {
+  function startNewGame(difficulty = prefs.difficulty) {
     if (pendingResult && !recordResult(pendingResult)) {
       render();
       return;
@@ -913,6 +918,8 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       render();
       return;
     }
+    activeDifficulty = difficulty;
+    prefs.difficulty = difficulty;
     for(const name of Object.keys(activeRules)) activeRules[name]=prefs[name];
     started = false;
     pendingResult = null;
@@ -937,21 +944,33 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     it: 'Iniziare una nuova partita? La partita attuale conterà come sconfitta.',
     uk: 'Почати нову партію? Поточну партію буде зараховано як поразку.'
   };
+  const difficultySlider = GamesChestLevelSlider.mount(get('difficulty-field'), { id: 'difficulty' });
   const confirmation = get('confirm-game');
   const showConfirmation = GamesChestNewGameDialog.mount(confirmation, { sharedWindow: true });
   function confirmGameAction(action, opener) {
     const settlement = action === 'settle' ? engine.settlementAvailability(state) : null;
     const texts = settlementLabels();
-    get('confirm-game-title').textContent = settlement ? texts[settlement === 'computer' ? 1 : 0] : tr('New game');
-    get('confirm-game-message').toggleAttribute('data-gc-dialog-warning', action === 'new');
+    get('confirm-game-title').textContent = settlement ? texts[settlement === 'computer' ? 1 : 0] : newGameLabel();
+    const configure = action === 'configure';
+    get('difficulty-field').hidden = !configure;
+    if (configure) {
+      const levels = difficultyStrings[prefs.language] ?? difficultyStrings.en;
+      difficultySlider.set({
+        label: levels[0], help: levels[1], value: prefs.difficulty,
+        levels: difficulties.map((value, i) => ({ value, label: levels[i + 2] }))
+      });
+    }
+    get('confirm-game-message').hidden = configure && (!started || finished());
+    get('confirm-game-message').toggleAttribute('data-gc-dialog-warning', !settlement);
     get('confirm-game-message').textContent = settlement ? texts[2] + ' · ' + remainingCounts() : (replacementWarning[prefs.language] ?? replacementWarning.en);
-    get('confirm-game-accept').textContent = settlement ? texts[3] : tr('New game');
+    get('confirm-game-accept').textContent = settlement ? texts[3] : prefs.language === 'pl' ? 'Rozpocznij' : tr('New game');
     confirmation.dataset.action = action;
-    showConfirmation({ opener });
+    showConfirmation({ opener, initialFocus: configure ? difficultySlider.input : undefined });
     scheduleComputer();
   }
 
   get('propose-settlement').onclick = event => confirmGameAction('settle', event.currentTarget);
+  get('new-options').onclick = event => confirmGameAction('configure', event.currentTarget);
   get('new-game').onclick = event => finished() || !started ? startNewGame() : confirmGameAction('new', event.currentTarget);
   confirmation.onclose = () => {
     const action = confirmation.dataset.action;
@@ -967,7 +986,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       update(() => engine.proposeSettlement(state), { record: true });
       get('status').focus({ preventScroll: true });
     } else {
-      startNewGame();
+      startNewGame(action === 'configure' ? difficultySlider.value : prefs.difficulty);
     }
   };
   get('contrast').onclick = () => { prefs.contrast = !prefs.contrast; save(); render(); };
