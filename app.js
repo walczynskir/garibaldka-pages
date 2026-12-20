@@ -1,3 +1,4 @@
+import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=0.98.0';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 (() => {
   const boardView = GamesChestSolitaireBoard;
@@ -81,7 +82,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   let computerTimer;
   let computerFlight;
   let stopReady = false;
-  let orientationLocked = false;
   const speedFactors = { slow: 1.6, normal: 1, fast: 0.6 };
   const motionTime = ms => ms * (speedFactors[prefs.animationSpeed] ?? 1);
   const overlooksOpportunity = () => Math.random() < ({ easy: .25, medium: .10 }[activeDifficulty] ?? 0);
@@ -1054,42 +1054,14 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     save();
     render();
   };
-  function unlockOrientation() {
-    if (!orientationLocked) return;
-    orientationLocked = false;
-    screen.orientation.unlock();
-  }
-
-  get('fullscreen').onclick = async () => {
-    const open = document.body.classList.toggle('table-only');
-    document.body.toggleAttribute('data-gc-page-fullscreen', open);
-    render();
-    if (!open) {
-      unlockOrientation();
-      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
-      return;
-    }
-
-    const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    if (!installed && document.fullscreenEnabled && document.documentElement.requestFullscreen) {
-      await document.documentElement.requestFullscreen().catch(() => {});
-    }
-    try {
-      const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600;
-      if (phone && document.body.classList.contains('table-only') && screen.orientation?.lock) {
-        await screen.orientation.lock('landscape');
-        orientationLocked = true;
-        if (!document.body.classList.contains('table-only')) unlockOrientation();
-      }
-    } catch { /* Keep the expanded table in the current orientation if locking is unavailable. */ }
-  };
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement) {
-      document.body.classList.remove('table-only');
-      document.body.removeAttribute('data-gc-page-fullscreen');
-      unlockOrientation();
-    }
-    render();
+  bindGamePageFullscreen(document.body, {
+    button: get('fullscreen'),
+    onChange(open) {
+      document.body.classList.toggle('table-only', open);
+      render();
+    },
+    lockLandscape: mode => mode !== 'fullscreen' && matchMedia('(pointer: coarse)').matches
+      && Math.min(screen.width, screen.height) <= 600,
   });
 
   window.addEventListener('keydown', event => {
