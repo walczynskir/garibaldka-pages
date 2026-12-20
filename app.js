@@ -39,7 +39,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
       })),
       featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
-      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.19.1`, label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.20.0`, label),
       choose: applyTheme, onClose: scheduleComputer
     });
   }
@@ -207,6 +207,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   const motion = GamesChestCardMotion.mount(table);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const backAt = (node, id) => motion.captureBack(node, { secondary: prefs.distinguishDecks && id >= 52 });
+  const coveredReserveCards = new WeakMap();
 
   // Compare the visible piles, including previews awaiting "Stop!". The engine
   // intentionally keeps a different position until the opponent responds.
@@ -214,7 +215,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     const cards = new Map();
     for (const node of table.querySelectorAll('[data-motion-id]')) {
       const row = node.closest('.card-row');
-      const top = row?.lastElementChild ?? node.closest('.reserve-faces')?.parentElement.firstElementChild ?? node;
+      const top = row?.lastElementChild ?? node;
       cards.set(Number(node.dataset.motionId), { node, pile: top.dataset.focus });
     }
     return cards;
@@ -230,7 +231,8 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     for (const node of table.querySelectorAll('.playing-card.empty[data-focus]')) {
       piles.set(node.dataset.focus, motion.capture(node));
     }
-    return { cards, piles };
+    const covered = new Set([human, computer].flatMap(index => coveredReserveCards.get(cardAt('reserve' + index)) ?? []));
+    return { cards, piles, covered };
   }
 
   function showChanges(before, origins, mode, computerMove) {
@@ -241,7 +243,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       const old = before.cards.get(id);
       if (old?.pile === pile) continue;
       if (!old) {
-        if (pile.startsWith('drawn') || pile.startsWith('reserve')) {
+        if (pile.startsWith('drawn') || (pile.startsWith('reserve') && !before.covered.has(id))) {
           reveals.push({ from: backAt(node, id), to: node, flip: true });
         }
         continue;
@@ -499,7 +501,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       const count = player[group].length + (group === 'stock' ? player.drawn.length : 0);
       const caption = label(text) + (prefs.showCounts ? ' · ' + count : '');
       let node;
-      let reserveFaces;
+      let reserveFan;
       if (group === 'stock' && !player.drawn.length) {
         const nextCard = player.stock.at(-1);
         node = button('·', () => update(() => applyAction({ type: 'draw' }), { selectDrawn: true, record: true }), 'draw' + index);
@@ -522,13 +524,24 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         }
         const coveredFaces = node.classList.contains('stop-preview') ? visible : visible.slice(0, previewSource ? -2 : -1);
         if (coveredFaces.length) {
-          reserveFaces = document.createElement('div');
-          reserveFaces.className = 'reserve-faces';
-          reserveFaces.style.setProperty('--reserve-cover-count', coveredFaces.length);
-          for (const card of coveredFaces) reserveFaces.append(cardNode(card));
+          coveredReserveCards.set(node, coveredFaces);
+          if (index === human) {
+            const expanded = selected?.group === 'reserve' && selected.index === human;
+            node.setAttribute('aria-expanded', expanded);
+            if (expanded) {
+              reserveFan = document.createElement('div');
+              reserveFan.id = 'reserve-fan';
+              reserveFan.className = 'reserve-fan';
+              reserveFan.tabIndex = 0;
+              reserveFan.setAttribute('role', 'group');
+              reserveFan.setAttribute('aria-label', caption);
+              node.setAttribute('aria-controls', reserveFan.id);
+              for (const card of coveredFaces) reserveFan.append(boardView.card(card));
+            }
+          }
         }
       }
-      return { element: node, caption, covered: reserveFaces };
+      return { element: node, caption, covered: reserveFan };
     });
     boardView.playerPiles(target, messages()[index], piles);
     const actions = document.createElement('div');
@@ -1080,8 +1093,15 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   });
 
   window.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.defaultPrevented && !document.fullscreenElement &&
-        document.body.classList.contains('table-only') && !document.querySelector('dialog[open]')) {
+    if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+    if (get('reserve-fan')) {
+      event.preventDefault();
+      const fanFocused = document.activeElement === get('reserve-fan');
+      selected = undefined;
+      stack.reset();
+      render();
+      if (fanFocused) cardAt('reserve' + human).focus({ preventScroll: true });
+    } else if (!document.fullscreenElement && document.body.classList.contains('table-only')) {
       get('fullscreen').click();
       GamesChestToolbar.focus(get('fullscreen'));
     }
