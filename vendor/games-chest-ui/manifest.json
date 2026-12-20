@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.101.1",
-  "revision": "32ff086bfc9c3a13165cda64220cd6caf3b00a6f",
+  "version": "0.102.0",
+  "revision": "311e5eed780c08e9b51ec62a73fc789e081ea1a9",
   "game": "garibaldka",
   "modules": [
     "backup",
@@ -97,7 +97,7 @@
     "card-motion.js": "1aa8e8b8204050e8282b2a53b929bcdd4071c6e3d794064db021f61d0701832a",
     "card-stack.js": "7b23fd7d03982d5a42c8cc759ced3734857886b3e5fe032aeb1c09b6ec4369d4",
     "card-stack.css": "51b16055bddc7592169f950ee3873242f3e4f098e32f0755ce54657f5dce8e43",
-    "solitaire-panel.css": "002d9f1876dc29f4b2006d722f8bf0b4aa36a4c0a1e33baa88bafe220ac3db78",
+    "solitaire-panel.css": "2bae09a5e39d3051797fea7d19bd6e3c441e12fe412eafae268296b3a79b8494",
     "solitaire-board.css": "4339dd1809aa9b1353ac6ff7ea74db188f5bdea718f5ded0c46bf59b635cd783",
     "solitaire-board.js": "b12d95c3a26fbc688f7b15a791e333173a764771a26ff099e8013f6d3bd8ff5f",
     "solitaire-preview.css": "6410798feac62e157e568c7b1db21bc6832d123e3887d0f2d66c6862c599ac3a",

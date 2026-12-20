@@ -107,7 +107,5 @@ button.playing-card.stop-required-card {
   box-shadow: 0 3px 12px #0005;
 }
 #move-log-list { padding-inline-start: 1.5em; }
-@media (max-width: 720px), (max-height: 560px) {
-  #move-log-title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-}
+#move-log-title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .gc-solitaire-panel__actions:has(#propose-settlement:not([hidden])) .stop-call:disabled { display: none; }
