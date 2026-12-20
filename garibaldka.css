@@ -172,15 +172,7 @@ button.stock-card.has-stock.second-deck-back:not(.tile) {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-.playing-card.computer-move-flight {
-  position: fixed;
-  z-index: 30;
-  margin: 0;
-  pointer-events: none;
-}
-.playing-card.awaiting-computer-card { visibility: hidden; }
-.game button.playing-card:disabled,
-button.playing-card.computer-move-flight:disabled { opacity: 1; }
+.game button.playing-card:disabled { opacity: 1; }
 button.playing-card.stop-required-card {
   outline: 3px solid var(--accent);
   outline-offset: -2px;

@@ -39,7 +39,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
       })),
       featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
-      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.16.18`, label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.19.0`, label),
       choose: applyTheme, onClose: scheduleComputer
     });
   }
@@ -129,7 +129,9 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     } catch { saved = false; return false; }
   }
 
-  function update(run, { computerMove, selectDrawn = false, record = false } = {}) {
+  function update(run, { computerMove, selectDrawn = false, record = false, origins, mode } = {}) {
+    computerFlight = undefined;
+    motion.cancel();
     stopReady = false;
     stack.reset();
     const previouslyFinished = finished();
@@ -148,6 +150,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       future.length = 0;
     }
     selected = selectDrawn && (result === 'played' || result === true) ? ref('drawn', human) : undefined;
+    if (mode && humanCanPlay() && state.players[human].drawn.length) selected = ref('drawn', human);
     if (!rewarded && oldWinner === null && winner === human) {
       wins++;
       rewarded = true;
@@ -160,9 +163,21 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       pendingResult = null;
       save();
     }
+    const before = !reduced.matches && mode !== 'deal' && get('tableau').childElementCount
+      ? captureBoard() : null;
     render();
+    const flight = mode === 'deal' ? showDeal() : before && showChanges(before, origins, mode, computerMove);
     if (oldWinner === null && winner === human) GameVictory(true, winnerLabel(), get('tableau'));
-    if (computerMove) showComputerMove(computerMove);
+    if (computerMove) markComputerTarget(computerMove);
+    // A pending play is already on screen. Accepting it must not replay it.
+    if (flight && (mode === 'deal' || (computerMove && state.pending))) {
+      computerFlight = flight;
+      flight.then(() => {
+        if (computerFlight !== flight) return;
+        computerFlight = undefined;
+        scheduleComputer();
+      });
+    }
     if (!wasWaitingForStop && waitingForStopAcknowledgment()) get('acknowledge-stop').focus({ preventScroll: true });
     scheduleComputer();
   }
@@ -188,62 +203,87 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     return document.querySelector('[data-focus="' + id + '"]');
   }
 
+  const table = get('tableau').closest('.game');
+  const motion = GamesChestCardMotion.mount(table);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const backAt = (node, id) => motion.captureBack(node, { secondary: prefs.distinguishDecks && id >= 52 });
+
+  // Compare the visible piles, including previews awaiting "Stop!". The engine
+  // intentionally keeps a different position until the opponent responds.
+  function visibleCards() {
+    const cards = new Map();
+    for (const node of table.querySelectorAll('[data-motion-id]')) {
+      const row = node.closest('.card-row');
+      const top = row?.lastElementChild ?? node.closest('.reserve-faces')?.parentElement.firstElementChild ?? node;
+      cards.set(Number(node.dataset.motionId), { node, pile: top.dataset.focus });
+    }
+    return cards;
+  }
+
+  function captureBoard() {
+    const cards = visibleCards();
+    const piles = new Map();
+    for (const card of cards.values()) {
+      card.from = motion.capture(card.node);
+      if (card.node.dataset.focus) piles.set(card.node.dataset.focus, card.from);
+    }
+    for (const node of table.querySelectorAll('.playing-card.empty[data-focus]')) {
+      piles.set(node.dataset.focus, motion.capture(node));
+    }
+    return { cards, piles };
+  }
+
+  function showChanges(before, origins, mode, computerMove) {
+    const cards = visibleCards();
+    const moves = [];
+    const reveals = [];
+    for (const [id, { node, pile }] of cards) {
+      const old = before.cards.get(id);
+      if (old?.pile === pile) continue;
+      if (!old) {
+        if (pile.startsWith('drawn') || pile.startsWith('reserve')) {
+          reveals.push({ from: backAt(node, id), to: node, flip: true });
+        }
+        continue;
+      }
+      const previous = before.piles.get(pile);
+      const under = pile.startsWith('goals') || pile.startsWith('waste') || previous?.slot ? previous : null;
+      if (under) before.piles.delete(pile);
+      moves.push({ from: origins?.get(id) ?? old.from, to: node, under });
+    }
+    for (const [id, old] of before.cards) {
+      if (old.pile.startsWith('drawn') && !cards.has(id)) {
+        const to = cardAt('draw' + old.pile.at(-1));
+        if (to) moves.push({ from: old.from, to, flip: true });
+      }
+    }
+    if (!reveals.length && !moves.length) return;
+    const kind = mode ?? (moves.length ? 'move' : 'flip');
+    const durationMs = computerMove ? motionTime(kind === 'flip' ? 240 : 360) : undefined;
+    // The newly exposed reserve turns beneath the departing card.
+    return motion.play([...reveals, ...moves], kind, { durationMs });
+  }
+
+  function showDeal() {
+    if (reduced.matches) return;
+    const moves = [];
+    for (const [id, { node }] of visibleCards()) {
+      moves.push({ from: backAt(cardAt('draw' + Math.floor(id / 52)), id), to: node, flip: true });
+    }
+    return motion.play(moves, 'deal');
+  }
+
   function playComputerMove(action, run, stopBy) {
-    const move = action.type === 'move';
-    const drawn = state.players[computer].drawn.length;
-    const from = move ? key(action.from) : action.type === 'end' && drawn ? 'drawn' + computer : null;
-    const to = move ? key(action.to) : action.type === 'draw' ? 'drawn' + computer
-      : drawn ? 'waste' + computer : null;
-    const source = from && cardAt(from)?.getBoundingClientRect();
-    const extendsRow = move && action.to.group === 'rows' && pileCards(action.to).length > 0;
-    const previousTarget = source && to && !extendsRow ? cardAt(to)?.cloneNode(true) : null;
-    update(() => applyAction(action, run, stopBy), {
-      computerMove: { from: source, to, previousTarget }
-    });
+    const to = action.type === 'move' ? key(action.to) : action.type === 'draw' ? 'drawn' + computer
+      : state.players[computer].drawn.length ? 'waste' + computer : null;
+    update(() => applyAction(action, run, stopBy), { computerMove: to });
   }
 
-  function placeCardOverlay(card, bounds) {
-    card.classList.add('computer-move-flight');
-    card.removeAttribute('data-focus');
-    card.setAttribute('aria-hidden', 'true');
-    card.inert = true;
-    Object.assign(card.style, { left: bounds.left + 'px', top: bounds.top + 'px',
-      width: bounds.width + 'px', height: bounds.height + 'px' });
-    document.body.append(card);
-  }
-
-  function showComputerMove({ from, to, previousTarget }) {
-    const target = to && cardAt(to);
+  function markComputerTarget(to) {
+    const target = cardAt(to);
     if (!target) return;
     target.classList.add('computer-move-target');
     setTimeout(() => target.classList.remove('computer-move-target'), motionTime(520));
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !target.animate) return;
-    if (!from) {
-      target.animate([{ transform: 'scaleX(.15)' }, { transform: 'scaleX(1)' }],
-        { duration: motionTime(240), easing: 'ease-out' });
-      return;
-    }
-
-    const end = target.getBoundingClientRect();
-    const card = target.cloneNode(true);
-    card.classList.remove('computer-move-target');
-    target.classList.add('awaiting-computer-card');
-    if (previousTarget) {
-      previousTarget.classList.add('computer-move-target');
-      placeCardOverlay(previousTarget, end);
-    }
-    placeCardOverlay(card, end);
-    const flight = computerFlight = card.animate([
-      { transform: `translate(${from.left - end.left}px, ${from.top - end.top}px)` },
-      { transform: 'translate(0, 0)' }
-    ], { duration: motionTime(360), easing: 'ease-in-out' });
-    const finish = () => {
-      card.remove();
-      previousTarget?.remove();
-      target.classList.remove('awaiting-computer-card');
-      if (computerFlight === flight) computerFlight = undefined;
-    };
-    flight.finished.then(finish, finish);
   }
 
   const opensStopWindow = action => action?.type === 'move' && ['rows', 'reserve'].includes(action.to.group);
@@ -279,7 +319,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   function scheduleComputer() {
     clearTimeout(computerTimer);
     stopReady = false;
-    if (gallery.open || get('settings').open || get('statistics').open || finished() || waitingForStopAcknowledgment() || get('confirm-game').open) return;
+    if (computerFlight || get('gc-welcome')?.open || gallery.open || get('settings').open || get('statistics').open || finished() || waitingForStopAcknowledgment() || get('confirm-game').open) return;
     if (state.pending) {
       if (state.turn === human) {
         computerTimer = setTimeout(() => {
@@ -294,16 +334,12 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       } else if (!reviewsComputerMove(state.pending.action)) {
         computerTimer = setTimeout(acceptComputerMove, 0);
       } else {
-        const openWindow = () => {
-          stopReady = true;
-          const stop = cardAt('stop');
-          if (stop) stop.disabled = !canChallengeComputerMove(state.pending.action);
-          const proceed = cardAt('allow');
-          if (proceed) proceed.disabled = false;
-          if (!waitsForContinue()) computerTimer = setTimeout(acceptComputerMove, Number(prefs.stopWindow));
-        };
-        if (computerFlight) computerTimer = setTimeout(openWindow, motionTime(360));
-        else openWindow();
+        stopReady = true;
+        const stop = cardAt('stop');
+        if (stop) stop.disabled = !canChallengeComputerMove(state.pending.action);
+        const proceed = cardAt('allow');
+        if (proceed) proceed.disabled = false;
+        if (!waitsForContinue()) computerTimer = setTimeout(acceptComputerMove, Number(prefs.stopWindow));
       }
       return;
     }
@@ -371,15 +407,11 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       state = from.pop();
       engine.setKingsOnly(state, activeRules.kingsOnly);
       applyStopPreference();
-    }, { selectDrawn: false });
-    if (humanCanPlay() && state.players[human].drawn.length) {
-      selected = ref('drawn', human);
-      render();
-    }
+    }, { mode: from === history ? 'undo' : 'redo' });
   }
 
-  const stack = GamesChestCardStack.mount(get('tableau').closest('.game'), {
-    key, doubleTapMs: 450,
+  const stack = GamesChestCardStack.mount(table, {
+    key, motion, doubleTapMs: 450,
     onSelect(next, pile) {
       if (!humanCanPlay()) return;
       if (state.players[human].drawn.length && (pile.group !== 'drawn' || prefs.lockDrawn)) return;
@@ -393,22 +425,23 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       update(() => applyAction({ type: 'move', from: pile, to }), { record: true });
       return true;
     },
-    onMove(from, to) {
-      if (!humanCanPlay()) return;
+    onMove(from, to, positions) {
+      if (!humanCanPlay()) return false;
+      const ids = pileCards(from).slice(-(from.count ?? 1));
+      const origins = positions && new Map(ids.map((id, i) => [id, positions[i]]));
       if (from.count > 1) {
         const plan = engine.rowTransfer(state, from, to);
-        if (!plan.length) return;
+        if (!plan.length) return false;
         update(() => {
           for (const step of plan) applyAction(step);
           return 'played';
-        }, { record: true });
-        return;
-      }
-      if (from.group === 'drawn' && to.group === 'waste' && to.index === human && state.players[human].drawn.length) {
-        update(() => applyAction({ type: 'end' }), { record: true });
+        }, { record: true, origins });
+      } else if (from.group === 'drawn' && to.group === 'waste' && to.index === human && state.players[human].drawn.length) {
+        update(() => applyAction({ type: 'end' }), { record: true, origins });
       } else if (engine.canMove(state, from, to)) {
-        update(() => applyAction({ type: 'move', from, to }), { record: true });
-      }
+        update(() => applyAction({ type: 'move', from, to }), { record: true, origins });
+      } else return false;
+      return true;
     }
   });
 
@@ -425,6 +458,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     }
     const control = pile ? button('', null, key(pile)) : undefined;
     const node = boardView.card(card, control);
+    if (card !== undefined) node.dataset.motionId = card;
     node.classList.toggle('stop-preview', Boolean(preview));
     node.classList.toggle('stop-preview-source', Boolean(source));
     node.classList.toggle('stacked', count > 1);
@@ -738,7 +772,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     renderProgressBar();
     const groups = settingsGroupStrings[prefs.language] ?? settingsGroupStrings.en;
     for (const [group, title] of Object.entries(groups)) get('settings-group-' + group).textContent = title;
-    computerFlight?.cancel();
+    motion.cancel();
     const [deckLabel, deckNote] = deckBackStrings[prefs.language] ?? deckBackStrings.en;
     get('distinguishDecks-label').textContent = deckLabel;
     get('distinguishDecks-note').textContent = deckNote;
@@ -929,7 +963,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     future.length = 0;
     rewarded = false;
     lastWinner = engine.resultWinner(state) ?? lastWinner;
-    update(() => { state = engine.deal({ ...prefs, lastWinner }); });
+    update(() => { state = engine.deal({ ...prefs, lastWinner }); }, { mode: 'deal' });
   }
 
   const replacementWarning = {
