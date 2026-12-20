@@ -72,6 +72,8 @@
   overflow-wrap: anywhere;
 }
 .supply .playing-card { width: clamp(34px, 6vw, 60px); }
+.supply > div > .playing-card.stacked { margin-block-end: 3px; }
+.supply > div > .stock-card.has-stock { margin-block-end: 5px; }
 #supply > .personal-actions {
   flex-basis: 100%;
   justify-content: center;
@@ -260,18 +262,14 @@ body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .game) {
   min-height: 0;
 }
 .table-only .reserve-faces {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(var(--reserve-cover-count), minmax(0, 1fr));
-  gap: 1px;
+  inline-size: 100%;
+  gap: 2px;
 }
 .table-only .reserve-faces .playing-card {
-  min-width: 0;
-  width: 100%;
-  max-width: 2.5em;
-  min-height: 18px;
-  gap: 0;
-  padding: 1px;
+  inline-size: clamp(18px, calc((100% - 2px * (var(--reserve-cover-count) - 1)) / var(--reserve-cover-count)), 2.25em);
+  min-inline-size: 0;
+  block-size: 18px;
+  min-block-size: 0;
   overflow: hidden;
 }
 .table-only .table-messages { gap: 3px 6px; }
@@ -299,7 +297,7 @@ body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .game) {
 
 @media (orientation: landscape) and (max-height: 700px) {
   .table-only .solitaire .game {
-    --supply-card-width: clamp(17px, calc((100cqh - 166px) / 4.2), 44px);
+    --supply-card-width: clamp(17px, calc((100cqh - 180px) / 4.2), 44px);
     grid-template-columns: clamp(82px, 17%, 174px) minmax(0, 1fr) clamp(82px, 17%, 174px);
     grid-template-rows: minmax(0, 1fr) auto;
   }
@@ -316,9 +314,22 @@ body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .game) {
   .table-only .supply h2 { flex-basis: auto; margin-inline: auto; }
   .table-only .supply > div:not(.personal-actions),
   .table-only #supply > .personal-actions { flex: none; }
-  .table-only .supply > div:not(.personal-actions) { gap: 1px; }
+  .table-only .supply > div:not(.personal-actions) { gap: 3px; }
   .table-only .supply > div > span { line-height: 1.1; }
   .table-only #supply .personal-actions button { padding: 0 .3em; }
+}
+
+@media (orientation: landscape) and (max-height: 340px) {
+  .table-only .supply > div:not(.personal-actions) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+  }
+  .table-only .supply > div > span {
+    justify-self: start;
+    text-align: start;
+  }
+  .table-only .reserve-faces { grid-column: 1 / -1; }
 }
 
 @media (orientation: portrait) and (max-height: 720px) {

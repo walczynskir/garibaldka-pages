@@ -39,7 +39,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
       })),
       featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
-      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.19.0`, label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.19.1`, label),
       choose: applyTheme, onClose: scheduleComputer
     });
   }
@@ -1051,22 +1051,24 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     const open = document.body.classList.toggle('table-only');
     document.body.toggleAttribute('data-gc-page-fullscreen', open);
     render();
+    if (!open) {
+      unlockOrientation();
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+      return;
+    }
+
+    const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!installed && document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen().catch(() => {});
+    }
     try {
-      if (!open) {
-        unlockOrientation();
-        if (document.fullscreenElement) await document.exitFullscreen();
-        return;
-      }
-      if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
-      if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) return;
-      await document.documentElement.requestFullscreen();
       const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600;
       if (phone && document.body.classList.contains('table-only') && screen.orientation?.lock) {
         await screen.orientation.lock('landscape');
         orientationLocked = true;
         if (!document.body.classList.contains('table-only')) unlockOrientation();
       }
-    } catch { /* The expanded table also works without native fullscreen. */ }
+    } catch { /* Keep the expanded table in the current orientation if locking is unavailable. */ }
   };
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement) {
