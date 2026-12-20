@@ -40,7 +40,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
       })),
       featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
-      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.20.0`, label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.22.0`, label),
       choose: applyTheme, onClose: scheduleComputer
     });
   }
@@ -203,7 +203,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     return document.querySelector('[data-focus="' + id + '"]');
   }
 
-  const table = get('tableau').closest('.game');
+  const table = get('tableau').closest('.gc-solitaire-panel');
   const motion = GamesChestCardMotion.mount(table);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const backAt = (node, id) => motion.captureBack(node, { secondary: prefs.distinguishDecks && id >= 52 });
@@ -338,7 +338,10 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       } else {
         stopReady = true;
         const stop = cardAt('stop');
-        if (stop) stop.disabled = !canChallengeComputerMove(state.pending.action);
+        if (stop) {
+          stop.disabled = !canChallengeComputerMove(state.pending.action);
+          if (!stop.disabled) get('instruction').textContent = messages()[7];
+        }
         const proceed = cardAt('allow');
         if (proceed) proceed.disabled = false;
         if (!waitsForContinue()) computerTimer = setTimeout(acceptComputerMove, Number(prefs.stopWindow));
@@ -496,7 +499,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     const player = state.players[index];
     const active = state.turn === index;
     const blocked = !humanCanPlay();
-    target.classList.toggle('current-side', active && !finished() && !state.pending);
+    target.setAttribute('aria-current', active && !finished() && !state.pending);
     const piles = [['reserve', 1], ['stock', 2], ['waste', 3]].map(([group, text]) => {
       const count = player[group].length + (group === 'stock' ? player.drawn.length : 0);
       const caption = label(text) + (prefs.showCounts ? ' · ' + count : '');
@@ -541,25 +544,32 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
           }
         }
       }
-      return { element: node, caption, covered: reserveFan };
+      return { element: node, caption: label(text), count: prefs.showCounts ? count : null, covered: reserveFan };
     });
     boardView.playerPiles(target, messages()[index], piles);
-    const actions = document.createElement('div');
-    actions.className = 'personal-actions';
-    if (active && index === human && (!acknowledge || acknowledge.hidden)) {
+    if (index !== human) return;
+    const actions = get('turn-actions');
+    actions.replaceChildren();
+    if (active && !finished() && acknowledge.hidden) {
       const end = button(label(8), () => update(() => applyAction({ type: 'end' }), { record: true }), 'end');
       end.disabled = blocked || (!player.drawn.length && Boolean(player.stock.length || player.waste.length));
       actions.append(end);
     }
-    const review = index === human && !finished() && state.turn === computer ? state.pending?.action : null;
+    const review = !finished() && state.turn === computer ? state.pending?.action : null;
     if (review && reviewsComputerMove(review)) {
       const proceed = button(continueStopLabels[prefs.language] ?? continueStopLabels.en, acceptComputerMove, 'allow');
       proceed.disabled = !stopReady;
       actions.append(proceed);
     }
-    if (acknowledge && !acknowledge.hidden) actions.append(acknowledge);
-    if (actions.childElementCount) target.append(actions);
-    if (acknowledge?.hidden) target.append(acknowledge);
+    actions.firstElementChild?.classList.add('primary');
+  }
+
+  function turnHint() {
+    const hints = turnHints[prefs.language] ?? turnHints.en;
+    const player = state.players[human];
+    if (player.drawn.length) return hints[1];
+    if (selected) return hints[2];
+    return player.stock.length || player.waste.length ? hints[0] : hints[3];
   }
 
   function challenge() {
@@ -582,6 +592,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       get(id).textContent = text;
     }
     get('move-log').hidden = !prefs.showMoveLog;
+    get('move-log').querySelector('summary').title = title;
     if (!prefs.showMoveLog) return;
     const pileName = ({ group, index }) => group === 'rows' ? label(4) + ' ' + (index + 1)
       : group === 'goals' ? label(5) + ' ' + (index + 1)
@@ -882,7 +893,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     }
     challenge();
     renderMoveLog();
-    const status = get('status');
+    const status = get('instruction');
     const settlement = engine.settlementAvailability(state);
     const proposal = get('propose-settlement');
     proposal.hidden = !settlement;
@@ -890,9 +901,12 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     const terms = state.negotiation;
     const refused = !finished() && terms?.refusedAt !== undefined && terms.quietTurns < terms.refusedAt + 2;
     get('settlement-notice').hidden = !refused;
-    get('settlement-notice').textContent = settlementLabels()[4];
+    get('settlement-notice').textContent = refused ? settlementLabels()[4] : '';
     const text = state.abandoned ? endingLabels()[3] + ' · ' + remainingCounts() : state.stalled ? clashLabel() : state.winner !== null ? winnerLabel()
-      : state.pending ? messages()[state.turn === human && !waitingForStopAcknowledgment() ? 6 : 3] : messages()[state.turn + 2];
+      : waitingForStopAcknowledgment() || refused ? ''
+      : state.pending && state.turn === human ? messages()[6]
+      : state.turn === computer ? messages()[stopReady && canChallengeComputerMove(state.pending?.action) ? 7 : 3]
+      : turnHint();
     if (status.textContent !== text) status.textContent = text;
     get('save-note').textContent = saved ? '' : label(21);
     i18n.apply(document.body, prefs.language);
@@ -901,8 +915,8 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     if (oldFocus) {
       const nextId = oldFocus === 'draw' + human && selected?.group === 'drawn' ? key(selected) : oldFocus;
       const next = cardAt(nextId);
-      const fallback = document.querySelector('#supply [data-focus="allow"]:enabled, #challenge button:enabled');
-      (next && !next.disabled ? next : fallback ?? get('status')).focus();
+      const fallback = document.querySelector('#turn-actions [data-focus="allow"]:enabled, #challenge button:enabled');
+      (next && !next.disabled ? next : fallback ?? get('turn-status')).focus();
     }
   }
 
@@ -935,7 +949,13 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       render();
     };
   }
-  get('status').tabIndex = -1;
+  get('move-log').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && get('move-log').open) {
+      get('move-log').open = false;
+      get('move-log').querySelector('summary').focus();
+      event.stopPropagation();
+    }
+  });
   get('acknowledge-stop').onclick = () => {
     if (!waitingForStopAcknowledgment()) return;
     if (state.turn === human && state.pending) {
@@ -947,7 +967,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     } else {
       update(() => { delete state.stopBy; });
     }
-    get('status').focus({ preventScroll: true });
+    get('turn-status').focus({ preventScroll: true });
   };
   get('undo').onclick = () => stepHistory(history, future);
   get('redo').onclick = () => stepHistory(future, history);
@@ -1031,7 +1051,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       }
     } else if (action === 'settle') {
       update(() => engine.proposeSettlement(state), { record: true });
-      get('status').focus({ preventScroll: true });
+      get('turn-status').focus({ preventScroll: true });
     } else {
       startNewGame(action === 'configure' ? difficultySlider.value : prefs.difficulty);
     }

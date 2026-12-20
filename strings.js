@@ -170,7 +170,7 @@ const endingStrings = {
 };
 
 const settlementStrings = {
-  pl: ['Zaproponuj rozstrzygnięcie','Komputer proponuje rozstrzygnięcie','Wygrywa strona z mniejszą łączną liczbą kart. Równa liczba oznacza remis.','Rozstrzygnij partię','Komputer chce grać dalej. Możesz ponowić propozycję po dwóch turach bez postępu.','Partia rozstrzygnięta według liczby kart.'],
+  pl: ['Zaproponuj rozstrzyg\u00adnięcie','Komputer proponuje rozstrzyg\u00adnięcie','Wygrywa strona z mniejszą łączną liczbą kart. Równa liczba oznacza remis.','Rozstrzygnij partię','Komputer chce grać dalej. Możesz ponowić propozycję po dwóch turach bez postępu.','Partia rozstrzygnięta według liczby kart.'],
   en: ['Propose a settlement','The computer proposes a settlement','The side with fewer cards wins. Equal counts mean a draw.','Settle game','The computer wants to keep playing. You can propose again after two turns without progress.','Game settled by card count.'],
   es: ['Proponer un desenlace','La computadora propone un desenlace','Gana quien tenga menos cartas. Si tienen las mismas, hay empate.','Resolver partida','La computadora quiere seguir. Puedes proponerlo tras dos turnos sin progreso.','Partida resuelta por número de cartas.'],
   de: ['Entscheidung vorschlagen','Der Computer schlägt eine Entscheidung vor','Wer weniger Karten hat, gewinnt. Bei Gleichstand gibt es ein Unentschieden.','Spiel entscheiden','Der Computer möchte weiterspielen. Nach zwei Zügen ohne Fortschritt kannst du erneut vorschlagen.','Das Spiel wurde nach Kartenanzahl entschieden.'],
@@ -232,4 +232,17 @@ const drawnFirstStrings = {
   ar: 'بعد كشف بطاقة من الرزمة، العبها أولًا أو ضعها في المهملات لإنهاء دورك.',
   it: 'Dopo aver scoperto una carta dal mazzo, giocala per prima o scartala per terminare il turno.',
   uk: 'Відкривши карту з колоди, зіграйте її першою або відкладіть у скид, щоб завершити хід.'
+};
+
+const turnHints = {
+  pl: ['Zagraj kartę lub odkryj kartę z Ręki.', 'Zagraj odkrytą kartę lub odłóż ją do Kosza.', 'Wskaż miejsce dla wybranej karty.', 'Zagraj kartę lub zakończ turę.'],
+  en: ['Play a card or reveal one from your hand.', 'Play the revealed card or discard it.', 'Choose a destination for the selected card.', 'Play a card or end your turn.'],
+  es: ['Juega una carta o revela una de tu mano.', 'Juega la carta revelada o descártala.', 'Elige dónde colocar la carta.', 'Juega una carta o termina tu turno.'],
+  de: ['Spiele eine Karte oder decke eine Karte auf.', 'Spiele die aufgedeckte Karte oder lege sie ab.', 'Wähle ein Ziel für die Karte.', 'Spiele eine Karte oder beende den Zug.'],
+  fr: ['Jouez une carte ou retournez celle du talon.', 'Jouez la carte retournée ou défaussez-la.', 'Choisissez où poser la carte.', 'Jouez une carte ou terminez votre tour.'],
+  it: ['Gioca una carta o scoprine una dalla mano.', 'Gioca la carta scoperta o scartala.', 'Scegli dove mettere la carta.', 'Gioca una carta o termina il turno.'],
+  uk: ['Зіграйте карту або відкрийте карту з руки.', 'Зіграйте відкриту карту або скиньте її.', 'Виберіть місце для карти.', 'Зіграйте карту або завершіть хід.'],
+  ar: ['العب بطاقة أو اكشف بطاقة من يدك.', 'العب البطاقة المكشوفة أو تخلّص منها.', 'اختر موضع البطاقة المحددة.', 'العب بطاقة أو أنهِ دورك.'],
+  hi: ['पत्ता खेलें या हाथ से एक पत्ता खोलें।', 'खुला पत्ता खेलें या उसे त्यागें।', 'चुने हुए पत्ते के लिए जगह चुनें।', 'पत्ता खेलें या अपनी बारी समाप्त करें।'],
+  'zh-Hans': ['打出一张牌或翻开一张手牌。', '打出翻开的牌或将其放入弃牌堆。', '选择放置所选牌的位置。', '打出一张牌或结束回合。']
 };

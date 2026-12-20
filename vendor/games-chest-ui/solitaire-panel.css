@@ -1,0 +1,334 @@
+/* The host assigns the panel height. Keep the table stable across prompt changes. */
+.gc-solitaire-panel {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 0;
+  padding: clamp(5px, 1.6vmin, 12px);
+  border: 1px solid var(--gc-theme-header-line);
+}
+.gc-solitaire-panel [hidden] { display: none; }
+.gc-solitaire-panel > .gc-game-prompt {
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-block-size: calc(2lh + 4px);
+  margin-block: clamp(5px, 1.5vmin, 12px) 0;
+}
+/* Keep the action area independent of the number of enabled moves. */
+.gc-solitaire-panel__actions {
+  grid-row: 4;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  min-inline-size: 0;
+  gap: 6px;
+  min-block-size: 44px;
+  margin-block-start: 8px;
+}
+.gc-solitaire-panel__actions button {
+  flex: 1 1 0;
+  min-inline-size: 44px;
+  max-inline-size: 180px;
+  min-block-size: 44px;
+  padding: 2px 6px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.gc-solitaire-panel__progress {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  inline-size: min(100%, 430px);
+  box-sizing: border-box;
+  gap: 12px;
+  font: 650 .84em/1.25 var(--palette-ui-font-family, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  background: var(--gc-theme-panel);
+  color: var(--gc-theme-panel-ink);
+  border-radius: var(--palette-control-radius);
+  padding: 4px 12px;
+  margin-block-end: 8px;
+}
+.gc-solitaire-panel__progress progress {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 10px;
+  accent-color: var(--card-back-edge, var(--palette-accent));
+}
+.gc-solitaire-panel__progress bdi { white-space: nowrap; }
+.gc-solitaire-panel__play {
+  grid-row: 2;
+  min-block-size: 0;
+  container-type: size;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.gc-solitaire-panel__play:has(.gc-solitaire-panel__seat:not([hidden])) {
+  gap: clamp(4px, 1.3vmin, 12px);
+}
+.gc-solitaire-panel__felt {
+  --gc-solitaire-gap: clamp(3px, 2.7cqh, 15px);
+  grid-row: 2;
+  min-inline-size: 0;
+  min-block-size: 0;
+  isolation: isolate;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  container-type: size;
+  padding: clamp(11px, 3vmin, 22px);
+  border-radius: clamp(16px, 5vmin, 38px);
+}
+/* Resolve the same length against the felt for both siblings, before
+   entering the smaller query containers of the board and its rows. */
+@property --gc-solitaire-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 32px;
+}
+/* Four rows at 7/5. A deck below them adds one card height plus
+   the divider, the stock's 6px offset and the deck padding. */
+.gc-solitaire-panel__felt:has(> .gc-solitaire-panel__deck:not([hidden])) {
+  --gc-deck-space: clamp(6px, 2cqh, 14px);
+  --gc-solitaire-gap: clamp(3px, 4.5cqh, 26px);
+  --gc-deck-extra: calc(2 * var(--gc-deck-space) + 10px);
+  --gc-solitaire-rows: 5;
+}
+.gc-solitaire-panel .solitaire-board,
+.gc-solitaire-panel__deck {
+  --gc-solitaire-width: min(var(--gc-solitaire-card-max, 76px), 14.5cqw,
+    (100cqh - var(--gc-deck-extra, 0px) - 3 * var(--gc-solitaire-gap) - 2px)
+    / (1.4 * var(--gc-solitaire-rows, 4)));
+  --card-width: var(--gc-solitaire-width);
+}
+.gc-solitaire-panel .solitaire-board {
+  container-type: size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: clamp(4px, 1.5cqw, 12px);
+  align-items: center;
+}
+.gc-solitaire-panel .solitaire-board > :is(.card-rows, .goals) {
+  --card-spacing: var(--gc-solitaire-spacing, calc(.62 * var(--card-width)));
+  display: grid;
+  row-gap: var(--gc-solitaire-gap);
+}
+.gc-solitaire-panel .solitaire-board > .goals {
+  grid-template-columns: repeat(2, var(--card-width));
+  column-gap: clamp(3px, 1.3cqw, 10px);
+}
+@media (orientation: portrait) {
+  .gc-solitaire-panel__felt:has(> .gc-solitaire-panel__deck:not([hidden])) {
+    --gc-solitaire-gap: 4px;
+  }
+  .gc-solitaire-panel__felt:has(.gc-solitaire-panel__deck:not([hidden])) .solitaire-board > :is(.card-rows, .goals) {
+    --gc-solitaire-gap: clamp(4px, (100cqh - 5.6 * var(--gc-solitaire-card-max, 76px)) / 5, 68px);
+  }
+}
+.gc-solitaire-panel__seat {
+  --card-width: clamp(25px, min(12cqw, 8cqh), 60px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-self: center;
+  inline-size: min(100%, 400px);
+  gap: 4px;
+  color: var(--gc-theme-panel-ink);
+}
+.gc-solitaire-panel__seat:last-child { grid-row: 3; }
+.gc-solitaire-panel__seat h2 {
+  font: 700 1em/1.2 var(--palette-ui-font-family, system-ui, sans-serif);
+  margin: 0;
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.gc-solitaire-panel__seat h2::before, .gc-solitaire-panel__seat h2::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--gc-theme-panel-line);
+  opacity: .6;
+}
+.gc-solitaire-panel__seat > div {
+  position: relative;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  align-items: center;
+  grid-template-rows: auto max(26px, 1.25em);
+  gap: 6px;
+}
+/* The preview belongs to its own pile. Never cover another playable card. */
+.gc-solitaire-panel__seat .gc-pile-preview {
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  padding: 1px;
+  --card-width: 17px;
+}
+.gc-solitaire-panel__seat > div:has(.gc-pile-preview) .caption { display: none; }
+.gc-pile-preview .playing-card + .playing-card { margin-inline-start: -4px; }
+.gc-pile-preview .playing-card:first-child { margin-inline-start: auto; }
+.gc-pile-preview .playing-card:last-child { margin-inline-end: auto; }
+.gc-solitaire-panel__seat :is(.gc-player-name, div > .caption), .gc-solitaire-panel .supply-count {
+  background: var(--gc-theme-panel);
+  color: var(--gc-theme-panel-ink);
+  padding: 2px 6px;
+  border-radius: min(8px, var(--palette-control-radius));
+}
+.gc-solitaire-panel__seat[aria-current=true] .gc-player-name {
+  background: var(--palette-paper);
+  color: var(--palette-ink);
+}
+.gc-solitaire-panel__seat[aria-current=true] .gc-player-name::before {
+  content: "◆";
+  font-size: .75em;
+  margin-inline-end: .45em;
+}
+.gc-solitaire-panel__seat div > .caption, .gc-solitaire-panel .supply-count {
+  font-size: .78em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.gc-solitaire-panel__seat .count {
+  position: absolute;
+  inset-inline-start: calc(50% + var(--card-width) / 2 - 4px);
+  inset-block-end: max(25px, 1.7em);
+  min-inline-size: 1.5em;
+  padding: 2px 3px;
+  pointer-events: none;
+  font-size: .73em;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: var(--palette-paper);
+  color: var(--palette-ink);
+  border-radius: var(--palette-control-radius);
+  box-shadow: 0 1px 3px #0005;
+}
+.gc-solitaire-panel__deck {
+  --gc-draw-width: min(15cqw, 10cqh, var(--gc-solitaire-card-max, 64px));
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 5cqw, 2rem);
+  padding-block: var(--gc-deck-space) 3px;
+  border-block-start: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+  margin-block-start: var(--gc-deck-space);
+}
+.gc-solitaire-panel__deck .supply-slot { display: flex; align-items: center; gap: 6px; }
+/* Keep the original draw target (at least 44 px) outside the card box.
+   The box itself is also the origin of card-motion flights. */
+.gc-solitaire-panel__deck button.stock-card {
+  position: relative;
+  overflow: visible;
+}
+.gc-solitaire-panel__deck button.stock-card:enabled::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: max(44px, var(--gc-draw-width));
+  height: max(44px, 1.4 * var(--gc-draw-width));
+}
+.gc-solitaire-panel__deck .supply-count { min-inline-size: 2em; text-align: center; }
+@media (max-width: 355px) {
+  .gc-solitaire-panel__actions button { font-size: .9em; padding-inline: 2px; }
+  .gc-solitaire-panel__seat div > .caption { padding-inline: 2px; font-size: .72em; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .gc-solitaire-panel:has(> .gc-solitaire-panel__actions:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) min(49%, 364px);
+    column-gap: 6px;
+  }
+  .gc-solitaire-panel > :is(.gc-solitaire-panel__play, .gc-solitaire-panel__progress) { grid-column: 1 / -1; }
+  .gc-solitaire-panel__actions {
+    grid-area: 3 / 2;
+    margin-block-start: clamp(5px, 1.5vmin, 12px);
+  }
+  .gc-solitaire-panel__actions button { padding-inline: 3px; }
+  .gc-solitaire-panel__progress { margin-block-end: 3px; padding-block: 1px; }
+  .gc-solitaire-panel__play:has(.gc-solitaire-panel__seat:not([hidden])) {
+    grid-template: minmax(0, 1fr) / max(102px, 17%) minmax(0, 1fr) max(102px, 17%);
+  }
+  .gc-solitaire-panel__play:not(:has(.gc-solitaire-panel__seat:not([hidden]))) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .gc-solitaire-panel__play > .gc-solitaire-panel__felt { grid-row: 1 / -1; }
+  .gc-solitaire-panel__seat, .gc-solitaire-panel__seat:last-child {
+    /* Leave three equal slots below the cards for labels or the reserve preview. */
+    --card-width: min(8cqw, 52px, (100cqh - 1.2em - 98px) / 4.2);
+    grid-row: 1;
+    grid-template: auto repeat(3, minmax(0, 1fr)) / minmax(0, 1fr);
+    gap: 2px;
+  }
+  .gc-solitaire-panel__seat > div { grid-template-rows: auto 21px; }
+  .gc-solitaire-panel__seat .gc-pile-preview { --card-width: 14px; }
+  .gc-solitaire-panel__seat .count { inset-block-end: calc(50% - .8em); }
+  .gc-solitaire-panel__seat h2 { gap: 0; }
+  .gc-solitaire-panel__seat .gc-player-name { padding-inline: 2px; }
+  .gc-solitaire-panel__seat .count { font-size: .68em; }
+
+  .gc-solitaire-panel__seat div > .caption { font-size: .73em; padding: 0 2px; }
+  .gc-solitaire-panel__felt:has(> .gc-solitaire-panel__deck:not([hidden])) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+    --gc-solitaire-gap: clamp(2px, (100cqh - 140px) / 6, 12px);
+    --gc-deck-extra: 0px;
+    --gc-solitaire-rows: 4;
+  }
+  /* Reserve the touch area so it cannot reach the waste pile. */
+  .gc-solitaire-panel__deck .supply-slot {
+    min-block-size: max(44px, 1.4 * var(--gc-draw-width));
+  }
+  .gc-solitaire-panel__deck {
+    --gc-draw-width: min(11cqw, 22cqh, var(--gc-solitaire-card-max, 60px));
+    flex-direction: column;
+    padding: 0;
+    padding-inline-start: 12px;
+    margin: 0;
+    margin-inline-start: 12px;
+    border: 0;
+    border-inline-start: 1px solid var(--gc-theme-panel-line);
+    gap: 10px;
+  }
+}
+
+/* A short rail has room next to the card for a label or the revealed cards. */
+@media (orientation: landscape) and (max-height: 345px) {
+  .gc-solitaire-panel__seat, .gc-solitaire-panel__seat:last-child {
+    --card-width: min(6cqw, (100cqh - 2em - 18px) / 4.2);
+  }
+  .gc-solitaire-panel__seat > div {
+    grid-template: auto / auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+  .gc-solitaire-panel__play:has(.gc-solitaire-panel__seat:not([hidden])) {
+    grid-template-columns: max(118px, 17%) minmax(0, 1fr) max(118px, 17%);
+  }
+  .gc-solitaire-panel__seat div > .caption {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .gc-solitaire-panel__seat > div:has(.count) {
+    grid-template-rows: auto auto;
+    row-gap: 1px;
+  }
+  .gc-solitaire-panel__seat > div:has(.count) > .playing-card { grid-row: 1 / -1; }
+  .gc-solitaire-panel__seat .count {
+    position: static;
+    grid-column: 2;
+    padding: 0 2px;
+    line-height: 1.1;
+  }
+}
