@@ -8,6 +8,9 @@
   --gc-solitaire-spacing: min(38px, var(--card-width) - 3px);
 }
 body:not(.table-only) .solitaire > .gc-solitaire-panel { block-size: clamp(570px, 80dvh, 810px); }
+@media (min-width: 760px) {
+  body[data-gc-page-orientation="portrait"]:not(.table-only) .solitaire > .gc-solitaire-panel { block-size: min(90dvh, 1120px); }
+}
 @media (orientation: landscape) and (max-height: 560px) {
   body:not(.table-only) .solitaire > .gc-solitaire-panel { block-size: clamp(300px, 86dvh, 470px); }
 }

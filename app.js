@@ -1,5 +1,5 @@
 import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.98.0';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.105.0';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.109.1';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
@@ -40,7 +40,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         reward: rewards[id] ? { goal: rewards[id], count: wins, description: winsLabel } : undefined
       })),
       featured: featuredThemes, current: prefs.theme, trigger: get('theme'),
-      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.22.2`, label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.24.1`, label),
       choose: applyTheme, onClose: scheduleComputer
     });
   }
