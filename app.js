@@ -1,5 +1,5 @@
-import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=0.98.0';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.104.0';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.98.0';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.105.0';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
@@ -1074,6 +1074,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     save();
     render();
   };
+  bindGamePageOrientation(document.body);
   bindGamePageFullscreen(document.body, {
     button: get('fullscreen'),
     onChange(open) {
