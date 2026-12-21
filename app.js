@@ -1,5 +1,5 @@
 import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=0.98.0';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.104.0';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;

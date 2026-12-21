@@ -558,3 +558,29 @@
 @media (orientation: landscape) and (max-width: 600px) {
   .gc-solitaire-panel[data-gc-player-layout]:has(> .gc-solitaire-panel__actions) { --slot: 62px; }
 }
+
+/* Only change grid placement. Keep writing direction and the order of the piles. */
+@media (orientation: landscape) {
+  :root:is([data-gc-landscape-controls="left"]:dir(ltr), [data-gc-landscape-controls="right"]:dir(rtl))
+    .gc-solitaire-panel[data-gc-player-layout]:has(> .gc-solitaire-panel__actions) {
+    grid-template-columns: var(--player-width) minmax(0, 1fr) var(--rail-width);
+    & .gc-solitaire-panel__seat:first-child { grid-column: 3; }
+    & .gc-solitaire-panel__seat:last-child,
+    & > .gc-solitaire-panel__actions,
+    & > .gc-solitaire-panel__aux { grid-column: 1; }
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  :root:is([data-gc-landscape-controls="left"]:dir(ltr), [data-gc-landscape-controls="right"]:dir(rtl))
+    .gc-solitaire-panel__felt:has(> .gc-solitaire-panel__deck:not([hidden])) {
+    grid-template-columns: auto minmax(0, 1fr);
+    & > .solitaire-board { grid-area: 1 / 2; }
+    & > .gc-solitaire-panel__deck {
+      grid-area: 1 / 1;
+      margin-inline: 0 12px;
+      padding-inline: 0 12px;
+      border-inline-start: 0;
+      border-inline-end: 1px solid var(--gc-theme-panel-line);
+    }
+  }
+}
