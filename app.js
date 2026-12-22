@@ -511,6 +511,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       const caption = label(text) + (prefs.showCounts ? ' · ' + count : '');
       let node;
       let reserveFan;
+      let stockBelow;
       if (group === 'stock' && !player.drawn.length) {
         const nextCard = player.stock.at(-1);
         node = button('·', () => update(() => applyAction({ type: 'draw' }), { selectDrawn: true, record: true }), 'draw' + index);
@@ -524,7 +525,11 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         const visible = actual === 'reserve' ? engine.visibleReserve(state, index) : [];
         if (actual === 'drawn' || (actual === 'reserve' && previewSource && visible.length < 2)) {
           const nextCard = actual === 'drawn' ? player.stock.at(-1) : player.reserve.at(-2);
-          node.classList.toggle('second-deck-back', prefs.distinguishDecks && nextCard >= 52);
+          const secondary = prefs.distinguishDecks && nextCard >= 52;
+          node.classList.toggle('second-deck-back', secondary);
+          if (actual === 'drawn' && !previewSource && nextCard !== undefined) {
+            stockBelow = { count: player.stock.length, secondary };
+          }
           if (previewSource && nextCard !== undefined) {
             node.classList.remove('empty', 'stacked');
             node.classList.add('stock-card', 'has-stock');
@@ -550,7 +555,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
           }
         }
       }
-      return { element: node, caption: label(text), count: prefs.showCounts ? count : null, covered: reserveFan };
+      return { element: node, caption: label(text), count: prefs.showCounts ? count : null, covered: reserveFan, stockBelow };
     });
     boardView.playerPiles(target, messages()[index], piles);
     if (index !== human) return;

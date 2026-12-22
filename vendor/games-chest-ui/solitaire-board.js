@@ -89,7 +89,7 @@
   function playerPiles(container, name, piles) {
     const heading = node('h2');
     heading.append(node('span', 'gc-player-name', name));
-    container.replaceChildren(heading, ...piles.map(({ element, caption, covered, count }) => {
+    container.replaceChildren(heading, ...piles.map(({ element, caption, covered, count, stockBelow }) => {
       const wrapper = node('div');
       wrapper.append(element, node('span', 'caption', caption));
       if (count != null) {
@@ -100,6 +100,14 @@
       if (covered) {
         covered.classList.add('gc-pile-preview');
         wrapper.append(covered);
+      }
+      // The top card moves independently. Never clone a control or expose the next face.
+      if (stockBelow?.count > 0) {
+        const back = stockFace(node('span'), { available: true, secondary: stockBelow.secondary });
+        back.classList.add('gc-stock-under');
+        back.classList.toggle('single-stock-card', stockBelow.count === 1);
+        back.setAttribute('aria-hidden', 'true');
+        wrapper.append(back);
       }
       return wrapper;
     }));

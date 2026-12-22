@@ -41,7 +41,7 @@ button.stock-card:not(.tile) {
   border: 1px dashed var(--line);
   background: transparent;
 }
-button.stock-card.has-stock:not(.tile) {
+:is(button, span).stock-card.has-stock:not(.tile) {
   border: 2px solid var(--paper);
   outline: 1px solid var(--card-back-edge);
   background: var(--card-back-pattern) var(--card-back-color);

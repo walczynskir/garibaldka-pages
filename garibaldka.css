@@ -58,10 +58,10 @@ body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .gc-solitaire
 .playing-card.stacked {
   box-shadow: 2px 2px var(--paper), 3px 3px var(--accent);
 }
-button.stock-card.has-stock.second-deck-back:not(.tile) {
+:is(button, span).stock-card.has-stock.second-deck-back:not(.tile) {
   --card-back-color: var(--card-back-other);
 }
-:root[data-theme="contrast"] button.stock-card.has-stock.second-deck-back:not(.tile) {
+:root[data-theme="contrast"] :is(button, span).stock-card.has-stock.second-deck-back:not(.tile) {
   --card-back-pattern: repeating-linear-gradient(-45deg, transparent 0 3px, #fff 3px 4px, transparent 4px 6px);
 }
 .playing-card.stacked.second-deck-back {
