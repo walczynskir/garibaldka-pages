@@ -66,3 +66,42 @@ function renderSpread(spread, cards, inline) {
   }
   spread.replaceChildren(...faces);
 }
+
+// One read-only viewer for a board. Only exposed faces supplied to the
+// layout enter the dialog. A concealed card remains a back in the viewer.
+export function mountCardPileViewer({ id, labels, beforeOpen, restoreFocus }) {
+  const dialog = document.createElement('dialog');
+  dialog.id = id;
+  const grid = document.createElement('div');
+  grid.className = 'gc-card-pile__grid';
+  grid.dir = 'ltr';
+  dialog.append(grid);
+  document.body.append(dialog);
+  let source;
+  const view = GamesChestDialogWindow.mount(dialog, {
+    accentHeader: true,
+    restoreFocus() {
+      grid.replaceChildren();
+      if (restoreFocus) restoreFocus(source);
+      else source?.lastElementChild?.focus({ preventScroll: true });
+      source = undefined;
+    },
+  });
+  return {
+    bind(button, { host, cards, label, backLabel, first }) {
+      if (!first) button.tabIndex = -1;
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.setAttribute('aria-controls', id);
+      button.setAttribute('aria-label', labels().zoom + ' · ' + button.getAttribute('aria-label'));
+      button.addEventListener('click', () => {
+        if (dialog.open) return;
+        beforeOpen?.();
+        source = host;
+        grid.replaceChildren(...cards.map(card => GamesChestPlayingCard.face(
+          card ?? { label: backLabel }, card ? 'solitaire' : 'back')));
+        view.render({ heading: label, closeLabel: labels().close });
+        view.open();
+      });
+    },
+  };
+}

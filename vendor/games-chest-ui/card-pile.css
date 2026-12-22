@@ -115,3 +115,14 @@
   gap: 0;
   top: 4%;
 }
+
+.gc-card-pile__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(80px, 100%), 1fr));
+  justify-items: center;
+  gap: 8px;
+}
+.gc-card-pile__grid .gc-playing-card {
+  width: min(100%, 96px);
+  aspect-ratio: 1 / 1.48;
+}

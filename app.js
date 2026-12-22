@@ -424,7 +424,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   }
 
   const stack = GamesChestCardStack.mount(table, {
-    key, motion, canDrop,
+    key, motion, canDrop, touchTarget: 'card',
     onSelect(next, pile) {
       if (!humanCanPlay()) return;
       if (state.players[human].drawn.length && (pile.group !== 'drawn' || prefs.lockDrawn)) return;
