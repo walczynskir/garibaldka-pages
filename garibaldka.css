@@ -41,7 +41,7 @@ body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .gc-solitaire
   border-color: var(--gc-theme-panel-line);
   background: var(--gc-theme-panel);
 }
-.solitaire .gc-solitaire-panel button.playing-card:focus-visible {
+.solitaire .gc-solitaire-panel button.playing-card:where(:not([data-gc-stack-card])):focus-visible {
   outline: 2px solid var(--active-ink);
   outline-offset: 2px;
 }

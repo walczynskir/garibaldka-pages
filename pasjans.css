@@ -33,7 +33,7 @@
 }
 
 button.playing-card.empty { background: transparent; border-style: dashed; }
-button.playing-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+button.playing-card:where(:not([data-gc-stack-card])):focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
 body.large .playing-card { font-size: 1.05rem; }
 .brand-logo { width: 40px; height: 40px; }
 button.stock-card:not(.tile) {
