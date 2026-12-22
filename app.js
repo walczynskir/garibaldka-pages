@@ -386,8 +386,15 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     delete state.goalSuits;
   }
 
-  function canDiscard(pile) {
-    return pile.group === 'waste' && pile.index === human && selected?.group === 'drawn';
+  function canDiscard(from, to) {
+    return from.group === 'drawn' && from.index === human && state.players[human].drawn.length > 0
+      && to.group === 'waste' && to.index === human;
+  }
+
+  function canDrop(from, to) {
+    if (!humanCanPlay() || to.count) return false;
+    if (from.count > 1) return engine.rowTransfer(state, from, to).length > 0;
+    return canDiscard(from, to) || engine.canMove(state, from, to);
   }
 
   function applyStopPreference() {
@@ -416,7 +423,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   }
 
   const stack = GamesChestCardStack.mount(table, {
-    key, motion, doubleTapMs: 450,
+    key, motion, canDrop,
     onSelect(next, pile) {
       if (!humanCanPlay()) return;
       if (state.players[human].drawn.length && (pile.group !== 'drawn' || prefs.lockDrawn)) return;
@@ -431,7 +438,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       return true;
     },
     onMove(from, to, positions) {
-      if (!humanCanPlay()) return false;
+      if (!humanCanPlay() || to.count) return false;
       const ids = pileCards(from).slice(-(from.count ?? 1));
       const origins = positions && new Map(ids.map((id, i) => [id, positions[i]]));
       if (from.count > 1) {
@@ -441,7 +448,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
           for (const step of plan) applyAction(step);
           return 'played';
         }, { record: true, origins });
-      } else if (from.group === 'drawn' && to.group === 'waste' && to.index === human && state.players[human].drawn.length) {
+      } else if (canDiscard(from, to)) {
         update(() => applyAction({ type: 'end' }), { record: true, origins });
       } else if (engine.canMove(state, from, to)) {
         update(() => applyAction({ type: 'move', from, to }), { record: true, origins });
@@ -472,9 +479,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       const own = pile.index === human && ['reserve', 'drawn'].includes(pile.group);
       stack.bind(node, {
         ref: pile, selected, value: card, count: pile.count ?? 1, showTargets: prefs.showTargets,
-        legal: !pile.count && (selected?.count > 1
-          ? engine.rowTransfer(state, selected, pile).length > 0
-          : Boolean(canDiscard(pile) || (selected && engine.canMove(state, selected, pile)))),
+        legal: !!selected && canDrop(selected, pile),
         movable: humanCanPlay() && card !== undefined && (own || pile.group === 'rows')
           && (!state.players[human].drawn.length || pile.group === 'drawn')
       });
