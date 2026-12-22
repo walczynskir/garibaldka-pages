@@ -17,7 +17,7 @@
     const stock = view.stockFace(draw(), { available: true, secondary: seat.secondary });
     view.playerPiles(document.getElementById(seat.id), seat.name, [
       { caption: 'Reserve', element: draw(seat.reserve) },
-      { caption: 'Stock', element: stock },
+      { caption: 'Stock', element: stock, size: 24 },
       { caption: 'Waste', element: draw(seat.waste) }
     ]);
   }

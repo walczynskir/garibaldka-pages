@@ -36,11 +36,6 @@ body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .gc-solitaire
   color: white;
 }
 
-.solitaire .gc-solitaire-panel button:is(.playing-card.empty, .stock-card:not(.has-stock)):not(.tile) {
-  color: var(--table-ink);
-  border-color: var(--gc-theme-panel-line);
-  background: var(--gc-theme-panel);
-}
 .solitaire .gc-solitaire-panel button.playing-card:where(:not([data-gc-stack-card])):focus-visible {
   outline: 2px solid var(--active-ink);
   outline-offset: 2px;
@@ -55,17 +50,11 @@ body.table-only .solitaire.gc-game-page__main > :is(.game-toolbar, .gc-solitaire
 }
 :root[data-theme="contrast"] #stop-notice { background: #111; }
 
-.playing-card.stacked {
-  box-shadow: 2px 2px var(--paper), 3px 3px var(--accent);
-}
 :is(button, span).stock-card.has-stock.second-deck-back:not(.tile) {
   --card-back-color: var(--card-back-other);
 }
 :root[data-theme="contrast"] :is(button, span).stock-card.has-stock.second-deck-back:not(.tile) {
   --card-back-pattern: repeating-linear-gradient(-45deg, transparent 0 3px, #fff 3px 4px, transparent 4px 6px);
-}
-.playing-card.stacked.second-deck-back {
-  box-shadow: 2px 2px var(--paper), 3px 3px var(--card-back-other);
 }
 .playing-card.computer-move-target {
   outline: 2px solid var(--accent);

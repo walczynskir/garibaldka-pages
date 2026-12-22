@@ -24,7 +24,7 @@
   aspect-ratio: 5 / 7;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--gc-card-radius);
   background: var(--paper);
   color: var(--ink);
   font-weight: 700;
@@ -32,21 +32,9 @@
   text-align: center;
 }
 
-button.playing-card.empty { background: transparent; border-style: dashed; }
 button.playing-card:where(:not([data-gc-stack-card])):focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
 body.large .playing-card { font-size: 1.05rem; }
 .brand-logo { width: 40px; height: 40px; }
-button.stock-card:not(.tile) {
-  position: relative;
-  border: 1px dashed var(--line);
-  background: transparent;
-}
-:is(button, span).stock-card.has-stock:not(.tile) {
-  border: 2px solid var(--paper);
-  outline: 1px solid var(--card-back-edge);
-  background: var(--card-back-pattern) var(--card-back-color);
-  box-shadow: 2px 2px var(--paper), 3px 3px var(--card-back-edge), 4px 4px var(--paper), 5px 5px var(--card-back-edge);
-}
 button.stock-card:not(:disabled):focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;

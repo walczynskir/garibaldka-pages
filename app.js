@@ -458,7 +458,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     }
   });
 
-  function cardNode(card, name, pile, count = 0) {
+  function cardNode(card, name, pile) {
     const pending = state.turn === computer ? state.pending?.action : null;
     const attempt = pending?.type === 'end' && state.players[computer].drawn.length
       ? { type: 'move', from: ref('drawn', computer), to: ref('waste', computer) } : pending;
@@ -467,14 +467,12 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     if (preview) card = pileCards(attempt.from).at(-1);
     if (source) {
       card = pile.group === 'reserve' ? engine.visibleReserve(state, pile.index).at(-2) : undefined;
-      count--;
     }
     const control = pile ? button('', null, key(pile)) : undefined;
     const node = boardView.card(card, control);
     if (card !== undefined) node.dataset.motionId = card;
     node.classList.toggle('stop-preview', Boolean(preview));
     node.classList.toggle('stop-preview-source', Boolean(source));
-    node.classList.toggle('stacked', count > 1);
     if (pile) {
       node.setAttribute('aria-label', name + ' · ' + (card === undefined ? label(6) : face(card)));
       const own = pile.index === human && ['reserve', 'drawn'].includes(pile.group);
@@ -520,7 +518,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         node.setAttribute('aria-label', label(7) + ' · ' + caption);
       } else {
         const actual = group === 'stock' ? 'drawn' : group;
-        node = cardNode(player[actual].at(-1), caption, ref(actual, index), count);
+        node = cardNode(player[actual].at(-1), caption, ref(actual, index));
         const previewSource = node.classList.contains('stop-preview-source');
         const visible = actual === 'reserve' ? engine.visibleReserve(state, index) : [];
         if (actual === 'drawn' || (actual === 'reserve' && previewSource && visible.length < 2)) {
@@ -531,7 +529,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
             stockBelow = { count: player.stock.length, secondary };
           }
           if (previewSource && nextCard !== undefined) {
-            node.classList.remove('empty', 'stacked');
+            node.classList.remove('empty');
             node.classList.add('stock-card', 'has-stock');
             node.setAttribute('aria-label', caption);
           }
@@ -555,7 +553,8 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
           }
         }
       }
-      return { element: node, caption: label(text), count: prefs.showCounts ? count : null, covered: reserveFan, stockBelow };
+      const size = count + Number(node.classList.contains('stop-preview')) - Number(node.classList.contains('stop-preview-source'));
+      return { element: node, caption: label(text), size, count: prefs.showCounts ? count : null, covered: reserveFan, stockBelow };
     });
     boardView.playerPiles(target, messages()[index], piles);
     if (index !== human) return;
