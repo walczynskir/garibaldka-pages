@@ -1,3 +1,4 @@
+import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.3.0';
 import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.98.0';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.109.1';
 (() => {
@@ -544,7 +545,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
               reserveFan.setAttribute('role', 'group');
               reserveFan.setAttribute('aria-label', caption);
               node.setAttribute('aria-controls', reserveFan.id);
-              for (const card of coveredFaces) reserveFan.append(boardView.card(card));
+              renderCardPilePreview(reserveFan, coveredFaces.map(boardView.cardData));
             }
           }
         }

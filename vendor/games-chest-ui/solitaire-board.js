@@ -15,6 +15,10 @@
     return card === undefined ? '' : rankOf(card) + suitOf(card);
   }
 
+  function cardData(card) {
+    return { rank: rankOf(card), suit: suitOf(card), label: cardName(card) };
+  }
+
   function card(card, element = node('span')) {
     element.className = 'playing-card';
     if (card === undefined) {
@@ -22,8 +26,7 @@
       element.textContent = '·';
       return element;
     }
-    const suit = suitOf(card);
-    const face = GamesChestPlayingCard.face({ rank: rankOf(card), suit, label: cardName(card) }, 'solitaire');
+    const face = GamesChestPlayingCard.face(cardData(card), 'solitaire');
     // Buttons already announce the pile, value and suit in the game's language.
     if (element.localName === 'button') face.setAttribute('aria-hidden', 'true');
     element.append(face);
@@ -113,5 +116,5 @@
     root.classList.toggle('tangerine-grove-theme', id === 'orange-grove');
   }
 
-  globalThis.GamesChestSolitaireBoard = { card, cardName, tableau, stockFace, stockPile, supply, playerPiles, previewTheme };
+  globalThis.GamesChestSolitaireBoard = { card, cardData, cardName, tableau, stockFace, stockPile, supply, playerPiles, previewTheme };
 })();
