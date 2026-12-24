@@ -1,6 +1,6 @@
-import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.15.0-85c30b876e3b';
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.15.0-85c30b876e3b';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.15.0-85c30b876e3b';
+import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.17.1-aa4a858cf9b4';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.17.1-aa4a858cf9b4';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.17.1-aa4a858cf9b4';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
@@ -423,7 +423,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     }, { mode: from === history ? 'undo' : 'redo' });
   }
 
-  const stack = GamesChestCardStack.mount(table, {
+  const stack = GamesChestCardStack.mount(table.querySelector('.gc-solitaire-panel__play'), {
     key, motion, canDrop, touchTarget: 'card',
     onSelect(next, pile) {
       if (!humanCanPlay()) return;
@@ -766,7 +766,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     for (const timing of get('settings').querySelectorAll('[data-setting-applies]')) {
       timing.textContent = copy.now;
     }
-    for (const button of get('settings').querySelectorAll('.setting-info')) {
+    for (const button of get('settings').querySelectorAll('.setting-info[aria-labelledby], .setting-info[data-option-label]')) {
       const label = get(button.getAttribute('aria-labelledby'));
       button.removeAttribute('aria-labelledby');
       button.dataset.optionLabel ??= label?.id;
