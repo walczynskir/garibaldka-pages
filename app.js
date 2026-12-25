@@ -1,6 +1,6 @@
-import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.18.3-1d8489ef9f27';
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.18.3-1d8489ef9f27';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.18.3-1d8489ef9f27';
+import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.20.0-b076ac91f34f';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.20.0-b076ac91f34f';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.20.0-b076ac91f34f';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
@@ -778,20 +778,18 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   const paintProgress = GamesChestProgressOverview.mount({
     trigger: get('my-progress'),
     dialog: statistics,
-    beforeOpen: renderStatistics,
+    metricsList: get('statistics-metrics'),
     onOpen: scheduleComputer,
     onClose: scheduleComputer,
   });
   const statisticsReset = createStatisticsReset('garibaldka-statistics-baseline-v1', '#statistics .gc-progress-overview__body',
-    () => ({ wins, ids: Object.keys({ ...results, ...read(resultsKey) }) }), () => {
-      renderProgressBar();
-      if (get('statistics').open) renderStatistics();
-    });
+    () => ({ wins, ids: Object.keys({ ...results, ...read(resultsKey) }) }), renderProgressBar);
 
   function renderProgressBar() {
     const rewardIds = GaribaldkaBackup.rewardIds;
     const next = rewardIds.filter(locked).sort((a, b) => rewards[a] - rewards[b])[0];
     paintProgress({
+      solitaire: renderStatistics,
       language: prefs.language,
       primary: { kind: 'wins', count: statisticsReset.count('wins', wins) },
       rewards: {
@@ -983,7 +981,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   get('redo').onclick = () => stepHistory(future, history);
   function renderStatistics() {
     Object.assign(results, read(resultsKey));
-    GaribaldkaProgress.paintStats(prefs.language, statisticsReset.records(Object.entries(results)).map(([, result]) => result).sort((a, b) => a.endedAt - b.endedAt));
+    return GaribaldkaProgress.paintStats(prefs.language, statisticsReset.records(Object.entries(results)).map(([, result]) => result).sort((a, b) => a.endedAt - b.endedAt));
   }
 
   function startNewGame(difficulty = prefs.difficulty) {

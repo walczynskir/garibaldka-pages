@@ -1,14 +1,3 @@
-/* Progress metrics and recent results. */
-#statistics-metrics { margin-block: .7em 0; }
-#statistics .progress-stat {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: .5em;
-  padding-block: .45em;
-  border-block-start: 1px solid var(--line);
-}
-#statistics .progress-stat dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #statistics-recent-title { margin: 1em 0 .35em; font-size: 1em; }
 #statistics-empty { margin: 0; color: var(--muted); }
 #statistics-recent { margin: 0; padding: 0; list-style: none; font-size: inherit; }

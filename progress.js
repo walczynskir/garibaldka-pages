@@ -24,22 +24,6 @@ const GaribaldkaProgress = (() => {
       streak = outcome === 'win' ? streak + 1 : 0;
       best = Math.max(best, streak);
     }
-    const decided = counts.win + counts.loss;
-    const number = new Intl.NumberFormat(language);
-    const rate = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
-    const values = [decided + counts.draw, counts.win, counts.loss,
-      decided ? rate.format(counts.win / decided) : '—', best, counts.abandoned];
-    const metrics = get('statistics-metrics');
-    metrics.replaceChildren(...values.map((value, index) => {
-      const pair = document.createElement('div');
-      pair.className = 'progress-stat';
-      const term = document.createElement('dt');
-      term.textContent = labels[index];
-      const detail = document.createElement('dd');
-      detail.textContent = typeof value === 'number' ? number.format(value) : value;
-      pair.append(term, detail);
-      return pair;
-    }));
     get('statistics-recent-title').textContent = labels[6];
     const empty = get('statistics-empty');
     empty.hidden = results.length > 0;
@@ -55,6 +39,10 @@ const GaribaldkaProgress = (() => {
       item.append(result, time);
       return item;
     }));
+    return {
+      outcomes: results.map(entry => entry.outcome).filter(outcome => outcome === 'win' || outcome === 'loss'),
+      extraMetrics: [[labels[0], counts.win + counts.loss + counts.draw], [labels[4], best], [labels[5], counts.abandoned]],
+    };
   }
 
   return { paintStats };
