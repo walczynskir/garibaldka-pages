@@ -1,4 +1,3 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.21.0-2dade9599996';
 import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.21.0-2dade9599996';
 import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.21.0-2dade9599996';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.21.0-2dade9599996';
@@ -94,7 +93,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   const waitingForStopAcknowledgment = () => state.stopBy === computer &&
     (state.turn === computer || state.pending?.required.length > 0) && !finished();
   const pendingCorrectionIndex = () => engine.preferredFoundationIndex(state, state.pending.required);
-  const humanCanPlay = () => !clock.paused && state.turn === human && !state.pending && !finished();
+  const humanCanPlay = () => state.turn === human && !state.pending && !finished();
   const messages = () => opponentStrings[prefs.language] ?? opponentStrings.en;
   const ref = (group, index) => ({ group, index });
   const key = pile => pile.group + pile.index + (pile.count > 1 ? '-' + pile.count : '');
@@ -108,26 +107,13 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   }
   const locked = theme => !unlockedThemes.includes(theme) && wins < (rewards[theme] ?? 0);
 
-  const clockStore = createClockStore(gameKey);
-  const clock = mountSolitaireClock(get('tableau').closest('.gc-solitaire-panel'), {
-    language: prefs.language, saved: savedGame?.timing, started, finished: finished(),
-    onCheckpoint() {
-      try { clockStore.checkpoint(clock.snapshot()); } catch { saved = false; }
-    },
-    onPauseChange() {
-      stack.reset();
-      selected = undefined;
-      render();
-      scheduleComputer();
-    },
-  });
   document.addEventListener('visibilitychange', scheduleComputer);
 
   function save() {
     try {
       if (backupRecoveryFailed) throw Error('Recovery required');
       localStorage.setItem('garibaldka.unlocks.v1', JSON.stringify(earnedThemes()));
-      clockStore.write({ state, history, future, rewarded, lastWinner, gameId, started, pendingResult, activeDifficulty }, clock.snapshot());
+      localStorage.setItem(gameKey, JSON.stringify({ state, history, future, rewarded, lastWinner, gameId, started, pendingResult, activeDifficulty }));
       localStorage.setItem(prefsKey, JSON.stringify(prefs));
       localStorage.setItem(winsKey, JSON.stringify(wins));
       saved = true;
@@ -172,8 +158,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       wins++;
       rewarded = true;
     }
-    if (started) clock.start();
-    if (finished()) clock.finish();
     if (!previouslyFinished && finished() && !state.abandoned) {
       pendingResult = winner === human ? 'win' : winner === computer ? 'loss' : 'draw';
     }
@@ -340,7 +324,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   function scheduleComputer() {
     clearTimeout(computerTimer);
     stopReady = false;
-    if (clock.paused || document.hidden || computerFlight || get('gc-welcome')?.open || gallery.open || get('settings').open || get('statistics').open || finished() || waitingForStopAcknowledgment() || get('confirm-game').open) return;
+    if (document.hidden || computerFlight || get('gc-welcome')?.open || gallery.open || get('settings').open || get('statistics').open || finished() || waitingForStopAcknowledgment() || get('confirm-game').open) return;
     if (state.pending) {
       if (state.turn === human) {
         computerTimer = setTimeout(() => {
@@ -431,7 +415,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   }
 
   function stepHistory(from, to) {
-    if (clock.paused || !prefs.showUndo || !from.length) return;
+    if (!prefs.showUndo || !from.length) return;
     GameVictory(false);
     update(() => {
       to.push(state);
@@ -819,7 +803,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   }
 
   function render() {
-    clock.setLanguage(prefs.language);
     renderProgressBar();
     const groups = settingsGroupStrings[prefs.language] ?? settingsGroupStrings.en;
     for (const [group, title] of Object.entries(groups)) get('settings-group-' + group).textContent = title;
@@ -840,7 +823,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       const control = get(id);
       setToolbarLabel(control, text);
       control.hidden = !prefs.showUndo;
-      control.disabled = clock.paused || !prefs.showUndo || !entries.length;
+      control.disabled = !prefs.showUndo || !entries.length;
     }
     const [speedLabel, speedNote, ...speedNames] = animationStrings[prefs.language] ?? animationStrings.en;
     get('animationSpeed-label').textContent = speedLabel;
@@ -923,8 +906,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     const status = get('instruction');
     const settlement = engine.settlementAvailability(state);
     const proposal = get('propose-settlement');
-    get('turn-status').inert = clock.paused;
-    table.querySelector('.gc-solitaire-panel__actions').inert = clock.paused;
     proposal.hidden = !settlement;
     proposal.textContent = settlementLabels()[settlement === 'computer' ? 1 : 0];
     const terms = state.negotiation;
@@ -1017,7 +998,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     activeDifficulty = difficulty;
     prefs.difficulty = difficulty;
     for(const name of Object.keys(activeRules)) activeRules[name]=prefs[name];
-    clock.reset();
     started = false;
     pendingResult = null;
     gameId = newGameId();
