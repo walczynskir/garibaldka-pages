@@ -1,6 +1,6 @@
-import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.31.0-b7191fcdcd10';
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.31.0-b7191fcdcd10';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.0-b7191fcdcd10';
+import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.33.0-04e9f628b899';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.33.0-04e9f628b899';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.33.0-04e9f628b899';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
@@ -74,6 +74,16 @@ import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/s
     history.length || future.length || state.moveLog?.length || state.pending ||
     state.goals.some(pile => pile.length) || state.players.some(player =>
       player.drawn.length || player.waste.length || player.stock.length !== 35 || player.reserve.length !== 13)));
+  // Older saves retain only the last 40 snapshots. Never replay a mid-game position.
+  function openingOf(candidate) {
+    if (!candidate || candidate.moveLog?.length || candidate.pending || candidate.winner != null ||
+        candidate.stalled || candidate.abandoned || candidate.rows?.length !== 8 ||
+        !candidate.rows.every(row => row.length === 1) || !candidate.goals?.every(goal => !goal.length) ||
+        candidate.players?.length !== 2 || !candidate.players.every(player =>
+          player.reserve.length === 13 && player.stock.length === 35 && !player.waste.length && !player.drawn.length)) return null;
+    return structuredClone(candidate);
+  }
+  let openingState = openingOf(savedGame?.openingState ?? history[0] ?? state);
   let pendingResult = savedGame?.pendingResult ?? null;
   function newGameId() {
     return crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
@@ -116,7 +126,7 @@ import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/s
     try {
       if (backupRecoveryFailed) throw Error('Recovery required');
       localStorage.setItem('garibaldka.unlocks.v1', JSON.stringify(earnedThemes()));
-      localStorage.setItem(gameKey, JSON.stringify({ state, history, future, rewarded, lastWinner, gameId, started, pendingResult, activeDifficulty, activeRules }));
+      localStorage.setItem(gameKey, JSON.stringify({ state, openingState, history, future, rewarded, lastWinner, gameId, started, pendingResult, activeDifficulty, activeRules }));
       localStorage.setItem(prefsKey, JSON.stringify(prefs));
       localStorage.setItem(winsKey, JSON.stringify(wins));
       saved = true;
@@ -972,19 +982,21 @@ import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/s
     return GaribaldkaProgress.paintStats(prefs.language, statisticsReset.records(Object.entries(results)).map(([, result]) => result).sort((a, b) => a.endedAt - b.endedAt));
   }
 
-  function startNewGame(next = prefs) {
+  function startNewGame(next = prefs, repeat = false) {
     const nextWinner = engine.resultWinner(state) ?? lastWinner;
-    const nextState = engine.deal({ ...next, lastWinner: nextWinner });
+    const nextState = repeat ? structuredClone(openingState) : engine.deal({ ...next, lastWinner: nextWinner });
     const nextId = newGameId();
-    const nextRules = rulesOf(next);
+    const nextRules = repeat ? activeRules : rulesOf(next);
+    const difficulty = repeat ? activeDifficulty : next.difficulty;
+    const nextOpening = structuredClone(nextState);
     // Keep the previous hand and defaults if either write or settlement fails.
     try {
       if (backupRecoveryFailed) throw Error('Recovery required');
       const previous = localStorage.getItem(gameKey);
       const oldPrefs = localStorage.getItem(prefsKey);
       localStorage.setItem(gameKey, JSON.stringify({
-        state: nextState, history: [], future: [], rewarded: false, lastWinner: nextWinner,
-        gameId: nextId, started: false, pendingResult: null, activeDifficulty: next.difficulty, activeRules: nextRules
+        state: nextState, openingState: nextOpening, history: [], future: [], rewarded: false, lastWinner: nextWinner,
+        gameId: nextId, started: false, pendingResult: null, activeDifficulty: difficulty, activeRules: nextRules
       }));
       try {
         localStorage.setItem(prefsKey, JSON.stringify(next));
@@ -1003,7 +1015,8 @@ import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/s
       scheduleComputer();
       return;
     }
-    activeDifficulty = next.difficulty;
+    openingState = nextOpening;
+    activeDifficulty = difficulty;
     activeRules = nextRules;
     Object.assign(prefs, next);
     started = false;
@@ -1031,7 +1044,7 @@ import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/s
   };
   const difficultySlider = GamesChestLevelSlider.mount(get('difficulty-field'), { id: 'difficulty' });
   const confirmation = get('confirm-game');
-  const showConfirmation = GamesChestNewGameDialog.mount(confirmation, { sharedWindow: true });
+  const { open: showConfirmation } = GamesChestNewGameDialog.mountSolitaire(confirmation);
   const stopWindow = confirmation.querySelector('form').elements.stopWindow;
   bindSettingsInfo(confirmation);
   function showStopRules() {
@@ -1066,7 +1079,7 @@ import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/s
     get('confirm-game-message').textContent = settlement ? texts[2] + ' · ' + remainingCounts() : (replacementWarning[prefs.language] ?? replacementWarning.en);
     get('confirm-game-accept').textContent = settlement ? texts[3] : prefs.language === 'pl' ? 'Rozpocznij' : tr('New game');
     confirmation.dataset.action = action;
-    showConfirmation({ opener, initialFocus: configure ? difficultySlider.input : undefined });
+    showConfirmation({ opener, options: configure, canReplay: Boolean(openingState), initialFocus: configure ? difficultySlider.input : undefined });
     scheduleComputer();
   }
 
@@ -1077,6 +1090,10 @@ import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/s
     const action = confirmation.dataset.action;
     delete confirmation.dataset.action;
     if (!action) return;
+    if (action === 'configure' && confirmation.returnValue === 'replay' && openingState) {
+      startNewGame(prefs, true);
+      return;
+    }
     if (confirmation.returnValue !== 'accept') {
       if (action === 'settle' && engine.settlementAvailability(state) === 'computer') {
         update(() => engine.declineSettlement(state));
