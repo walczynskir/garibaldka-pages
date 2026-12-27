@@ -32,13 +32,6 @@ const opponentStrings = {
   uk: ['Ви','Комп’ютер','Ваш хід','Хід комп’ютера','Ви перемогли!','Комп’ютер переміг.','Комп’ютер перевіряє обов’язковий хід…','Ви можете оголосити «Стоп!»']
 };
 
-const immediateRuleLabels = {
-  pl: 'Zmiana działa od razu.', en: 'Changes apply immediately.',
-  es: 'El cambio se aplica de inmediato.', de: 'Die Änderung gilt sofort.',
-  'zh-Hans': '更改立即生效。', hi: 'बदलाव तुरंत लागू होता है।',
-  fr: 'Le changement prend effet immédiatement.', ar: 'يسري التغيير فورًا.',
-  it: 'La modifica ha effetto immediato.', uk: 'Зміна діє відразу.'
-};
 
 const historyStrings = {
   pl: ['Cofnij','Przywróć','Cofnij i Przywróć','Działa od razu. Cofnij wraca do stanu sprzed Twojego ostatniego ruchu, razem z odpowiedzią komputera. Nowy ruch po cofnięciu usuwa możliwość przywrócenia. Po wyłączeniu oba przyciski są ukryte. Po włączeniu pozostają widoczne, ale nieaktywne, gdy brak historii.'],
@@ -119,16 +112,16 @@ const deckBackStrings = {
 };
 
 const stopStrings = {
-  pl: ['Zgłaszasz „Stop!”','Komputer zgłasza „Stop!”','Czas na reakcję „Stop!”','Po ruchu komputera pomijającym obowiązkowy ruch masz tyle czasu na „Stop!”. Działa od razu.'],
-  en: ['You call Stop!','The computer calls Stop!','Stop! response time','When the computer skips a compulsory move, this is how long you have to call Stop! Applies immediately.'],
-  es: ['Dices «¡Alto!»','La computadora dice «¡Alto!»','Tiempo para decir «¡Alto!»','Si la computadora omite una jugada obligatoria, tienes este tiempo para decir «¡Alto!». Se aplica de inmediato.'],
-  de: ['Du rufst „Stop!“','Der Computer ruft „Stop!“','Reaktionszeit für „Stop!“','Überspringt der Computer einen Pflichtzug, bleibt dir diese Zeit für „Stop!“. Gilt sofort.'],
-  'zh-Hans': ['你喊了“停！”','电脑喊了“停！”','喊停反应时间','电脑跳过必走步骤时，你可在此时间内喊停。立即生效。'],
-  hi: ['आपने स्टॉप! कहा','कंप्यूटर ने स्टॉप! कहा','स्टॉप! कहने का समय','कंप्यूटर के अनिवार्य चाल छोड़ने पर स्टॉप! कहने के लिए इतना समय मिलता है। तुरंत लागू होता है।'],
-  fr: ['Vous dites « Stop ! »','L’ordinateur dit « Stop ! »','Délai pour dire « Stop ! »','Si l’ordinateur omet un coup obligatoire, vous avez ce délai pour dire « Stop ! ». Effet immédiat.'],
-  ar: ['أعلنت «توقف!»','أعلن الحاسوب «توقف!»','مهلة إعلان «توقف!»','إذا تجاوز الحاسوب حركة إلزامية، فهذه مهلة إعلان «توقف!». يسري فورًا.'],
-  it: ['Chiami «Stop!»','Il computer chiama «Stop!»','Tempo per chiamare «Stop!»','Se il computer salta una mossa obbligatoria, hai questo tempo per chiamare «Stop!». Vale subito.'],
-  uk: ['Ви оголошуєте «Стоп!»','Комп’ютер оголошує «Стоп!»','Час на реакцію «Стоп!»','Якщо комп’ютер пропускає обов’язковий хід, стільки часу ви маєте на «Стоп!». Діє відразу.']
+  pl: ['Zgłaszasz „Stop!”','Komputer zgłasza „Stop!”','Czas na reakcję „Stop!”','Po ruchu komputera pomijającym obowiązkowy ruch masz tyle czasu na „Stop!”.'],
+  en: ['You call Stop!','The computer calls Stop!','Stop! response time','When the computer skips a compulsory move, this is how long you have to call Stop!'],
+  es: ['Dices «¡Alto!»','La computadora dice «¡Alto!»','Tiempo para decir «¡Alto!»','Si la computadora omite una jugada obligatoria, tienes este tiempo para decir «¡Alto!».'],
+  de: ['Du rufst „Stop!“','Der Computer ruft „Stop!“','Reaktionszeit für „Stop!“','Überspringt der Computer einen Pflichtzug, bleibt dir diese Zeit für „Stop!“.'],
+  'zh-Hans': ['你喊了“停！”','电脑喊了“停！”','喊停反应时间','电脑跳过必走步骤时，你可在此时间内喊停。'],
+  hi: ['आपने स्टॉप! कहा','कंप्यूटर ने स्टॉप! कहा','स्टॉप! कहने का समय','कंप्यूटर के अनिवार्य चाल छोड़ने पर स्टॉप! कहने के लिए इतना समय मिलता है।'],
+  fr: ['Vous dites « Stop ! »','L’ordinateur dit « Stop ! »','Délai pour dire « Stop ! »','Si l’ordinateur omet un coup obligatoire, vous avez ce délai pour dire « Stop ! ».'],
+  ar: ['أعلنت «توقف!»','أعلن الحاسوب «توقف!»','مهلة إعلان «توقف!»','إذا تجاوز الحاسوب حركة إلزامية، فهذه مهلة إعلان «توقف!».'],
+  it: ['Chiami «Stop!»','Il computer chiama «Stop!»','Tempo per chiamare «Stop!»','Se il computer salta una mossa obbligatoria, hai questo tempo per chiamare «Stop!».'],
+  uk: ['Ви оголошуєте «Стоп!»','Комп’ютер оголошує «Стоп!»','Час на реакцію «Стоп!»','Якщо комп’ютер пропускає обов’язковий хід, стільки часу ви маєте на «Стоп!».']
 };
 
 const continueStopLabels = {
@@ -138,16 +131,16 @@ const continueStopLabels = {
 };
 
 const difficultyStrings = {
-  pl: ['Poziom trudności','Poziom zmienia taktykę komputera. Łatwy i Średni pomijają obowiązkowy ruch w 25% i 10% sytuacji, gdy mają inne zagranie.','Łatwy','Średni','Wysoki','Ekspert','Kara za błędne „Stop!”','Błędne zgłoszenie powoduje utratę najbliższej tury. Działa od razu.','Błędne „Stop!”','Ruch prawidłowy.','Ruch prawidłowy. Tracisz najbliższą turę.','Po zagraniu karty przez komputer do rzędu lub Magazynku możesz zgłosić „Stop!” w tym czasie. Działa od razu.'],
-  en: ['Difficulty','Difficulty changes computer tactics. Easy and Medium skip compulsory moves 25% and 10% of the time when another move is available.','Easy','Medium','High','Expert','Penalty for a false Stop!','A false call skips your next turn. Applies immediately.','False Stop!','The move was legal.','The move was legal. You lose your next turn.','After each computer move to a row or reserve, you have this long to call Stop! Applies immediately.'],
-  es: ['Dificultad','Cambia la táctica. Fácil y Medio omiten jugadas obligatorias un 25 % y un 10 % cuando hay otra opción.','Fácil','Medio','Alto','Experto','Penalización por un falso «¡Alto!»','Pierdes el próximo turno. Se aplica de inmediato.','Falso «¡Alto!»','Jugada válida.','Jugada válida. Pierdes el próximo turno.','Tiempo para decir «¡Alto!» tras cada carta que la computadora coloca en una fila o reserva. Se aplica de inmediato.'],
-  de: ['Schwierigkeit','Ändert die Taktik. Leicht und Mittel übersehen Pflichtzüge bei einer Alternative in 25 % bzw. 10 % der Fälle.','Leicht','Mittel','Hoch','Experte','Strafe für falsches „Stop!“','Du verlierst deinen nächsten Zug. Gilt sofort.','Falsches „Stop!“','Der Zug war gültig.','Der Zug war gültig. Du verlierst deinen nächsten Zug.','So lange kannst du nach jeder Computerkarte in einer Reihe oder Reserve „Stop!“ rufen. Gilt sofort.'],
-  'zh-Hans': ['难度','改变电脑策略。有其他走法时，简单和中等分别有25%和10%的概率跳过必走步骤。','简单','中等','困难','专家','误喊停的惩罚','误喊停会失去下一回合。立即生效。','误喊停','此步合法。','此步合法。你失去下一回合。','电脑每向牌列或储备堆放一张牌后，你可在此时间内喊停。立即生效。'],
-  hi: ['कठिनाई','कंप्यूटर की रणनीति बदलती है। दूसरा विकल्प होने पर आसान और मध्यम स्तर में अनिवार्य चाल छूटने की संभावना 25% और 10% है।','आसान','मध्यम','कठिन','विशेषज्ञ','गलत स्टॉप! की सज़ा','गलत स्टॉप! पर अगली बारी छूटती है। तुरंत लागू होता है।','गलत स्टॉप!','चाल सही थी।','चाल सही थी। आपकी अगली बारी छूटेगी।','कंप्यूटर के पंक्ति या भंडार में पत्ता रखने के बाद स्टॉप! कहने का समय। तुरंत लागू होता है।'],
-  fr: ['Difficulté','Change la tactique. Facile et Moyen omettent un coup obligatoire dans 25 % et 10 % des cas si un autre coup existe.','Facile','Moyen','Élevé','Expert','Pénalité pour un « Stop ! » injustifié','Vous perdez votre prochain tour. Effet immédiat.','« Stop ! » injustifié','Le coup était valide.','Le coup était valide. Vous perdez votre prochain tour.','Délai pour dire « Stop ! » après chaque carte posée par l’ordinateur dans une rangée ou une réserve. Effet immédiat.'],
-  ar: ['الصعوبة','تغيّر أسلوب الحاسوب. عند توفر حركة بديلة، يتجاوز المستوى السهل والمتوسط الحركة الإلزامية بنسبة 25٪ و10٪.','سهل','متوسط','عالٍ','خبير','عقوبة إعلان توقف بالخطأ','تفقد دورك التالي. تسري فورًا.','إعلان توقف بالخطأ','الحركة صحيحة.','الحركة صحيحة. تفقد دورك التالي.','مهلة إعلان التوقف بعد كل بطاقة يضعها الحاسوب في صف أو احتياط. تسري فورًا.'],
-  it: ['Difficoltà','Cambia la tattica. Facile e Medio saltano una mossa obbligatoria nel 25% e 10% dei casi se esiste un’alternativa.','Facile','Medio','Alto','Esperto','Penalità per uno Stop! errato','Perdi il prossimo turno. Vale subito.','Stop! errato','La mossa era valida.','La mossa era valida. Perdi il prossimo turno.','Tempo per chiamare Stop! dopo ogni carta posata dal computer in una fila o riserva. Vale subito.'],
-  uk: ['Складність','Змінює тактику. Легкий і середній рівні пропускають обов’язковий хід у 25% і 10% випадків, коли є інший хід.','Легкий','Середній','Високий','Експерт','Штраф за помилковий «Стоп!»','Ви пропускаєте наступний хід. Діє відразу.','Помилковий «Стоп!»','Хід був правильним.','Хід був правильним. Ви пропускаєте наступний хід.','Час на «Стоп!» після кожної карти, яку комп’ютер викладає в ряд або резерв. Діє відразу.']
+  pl: ['Poziom trudności','Poziom zmienia taktykę komputera. Łatwy i Średni pomijają obowiązkowy ruch w 25% i 10% sytuacji, gdy mają inne zagranie.','Łatwy','Średni','Wysoki','Ekspert','Kara za błędne „Stop!”','Błędne zgłoszenie powoduje utratę najbliższej tury.','Błędne „Stop!”','Ruch prawidłowy.','Ruch prawidłowy. Tracisz najbliższą turę.','Po zagraniu karty przez komputer do rzędu lub Magazynku możesz zgłosić „Stop!” w tym czasie.'],
+  en: ['Difficulty','Difficulty changes computer tactics. Easy and Medium skip compulsory moves 25% and 10% of the time when another move is available.','Easy','Medium','High','Expert','Penalty for a false Stop!','A false call skips your next turn.','False Stop!','The move was legal.','The move was legal. You lose your next turn.','After each computer move to a row or reserve, you have this long to call Stop!'],
+  es: ['Dificultad','Cambia la táctica. Fácil y Medio omiten jugadas obligatorias un 25 % y un 10 % cuando hay otra opción.','Fácil','Medio','Alto','Experto','Penalización por un falso «¡Alto!»','Pierdes el próximo turno.','Falso «¡Alto!»','Jugada válida.','Jugada válida. Pierdes el próximo turno.','Tiempo para decir «¡Alto!» tras cada carta que la computadora coloca en una fila o reserva.'],
+  de: ['Schwierigkeit','Ändert die Taktik. Leicht und Mittel übersehen Pflichtzüge bei einer Alternative in 25 % bzw. 10 % der Fälle.','Leicht','Mittel','Hoch','Experte','Strafe für falsches „Stop!“','Du verlierst deinen nächsten Zug.','Falsches „Stop!“','Der Zug war gültig.','Der Zug war gültig. Du verlierst deinen nächsten Zug.','So lange kannst du nach jeder Computerkarte in einer Reihe oder Reserve „Stop!“ rufen.'],
+  'zh-Hans': ['难度','改变电脑策略。有其他走法时，简单和中等分别有25%和10%的概率跳过必走步骤。','简单','中等','困难','专家','误喊停的惩罚','误喊停会失去下一回合。','误喊停','此步合法。','此步合法。你失去下一回合。','电脑每向牌列或储备堆放一张牌后，你可在此时间内喊停。'],
+  hi: ['कठिनाई','कंप्यूटर की रणनीति बदलती है। दूसरा विकल्प होने पर आसान और मध्यम स्तर में अनिवार्य चाल छूटने की संभावना 25% और 10% है।','आसान','मध्यम','कठिन','विशेषज्ञ','गलत स्टॉप! की सज़ा','गलत स्टॉप! पर अगली बारी छूटती है।','गलत स्टॉप!','चाल सही थी।','चाल सही थी। आपकी अगली बारी छूटेगी।','कंप्यूटर के पंक्ति या भंडार में पत्ता रखने के बाद स्टॉप! कहने का समय।'],
+  fr: ['Difficulté','Change la tactique. Facile et Moyen omettent un coup obligatoire dans 25 % et 10 % des cas si un autre coup existe.','Facile','Moyen','Élevé','Expert','Pénalité pour un « Stop ! » injustifié','Vous perdez votre prochain tour.','« Stop ! » injustifié','Le coup était valide.','Le coup était valide. Vous perdez votre prochain tour.','Délai pour dire « Stop ! » après chaque carte posée par l’ordinateur dans une rangée ou une réserve.'],
+  ar: ['الصعوبة','تغيّر أسلوب الحاسوب. عند توفر حركة بديلة، يتجاوز المستوى السهل والمتوسط الحركة الإلزامية بنسبة 25٪ و10٪.','سهل','متوسط','عالٍ','خبير','عقوبة إعلان توقف بالخطأ','تفقد دورك التالي.','إعلان توقف بالخطأ','الحركة صحيحة.','الحركة صحيحة. تفقد دورك التالي.','مهلة إعلان التوقف بعد كل بطاقة يضعها الحاسوب في صف أو احتياط.'],
+  it: ['Difficoltà','Cambia la tattica. Facile e Medio saltano una mossa obbligatoria nel 25% e 10% dei casi se esiste un’alternativa.','Facile','Medio','Alto','Esperto','Penalità per uno Stop! errato','Perdi il prossimo turno.','Stop! errato','La mossa era valida.','La mossa era valida. Perdi il prossimo turno.','Tempo per chiamare Stop! dopo ogni carta posata dal computer in una fila o riserva.'],
+  uk: ['Складність','Змінює тактику. Легкий і середній рівні пропускають обов’язковий хід у 25% і 10% випадків, коли є інший хід.','Легкий','Середній','Високий','Експерт','Штраф за помилковий «Стоп!»','Ви пропускаєте наступний хід.','Помилковий «Стоп!»','Хід був правильним.','Хід був правильним. Ви пропускаєте наступний хід.','Час на «Стоп!» після кожної карти, яку комп’ютер викладає в ряд або резерв.']
 };
 
 const drawResultLabels = {
@@ -196,16 +189,16 @@ const settingsGroupStrings = {
 };
 
 const reservePriorityStrings = {
-  pl: ['Pierwszeństwo Magazynku','Przy włączonym „Stop!” karta z Magazynku ma pierwszeństwo, jeśli pasuje na środek. Po wyłączeniu wybierasz dowolne dostępne zagranie na środek. Działa od razu.'],
-  en: ['Reserve priority','With Stop! on, play a reserve card to the center first when it fits. Turn this off to choose any available foundation move. Applies immediately.'],
-  es: ['Prioridad de la reserva','Con «¡Alto!» activado, juega primero desde la reserva si la carta encaja en una base. Desactívalo para elegir cualquier jugada a una base. Se aplica de inmediato.'],
-  de: ['Vorrang der Reserve','Mit „Stop!“ hat eine passende Reservekarte Vorrang. Ohne diese Option sind alle möglichen Züge zur Mitte gleichberechtigt. Gilt sofort.'],
-  'zh-Hans': ['储备堆优先','启用“停！”时，能放到中央的储备牌优先。关闭后可任选合法的中央走法。立即生效。'],
-  hi: ['भंडार को प्राथमिकता','स्टॉप! चालू होने पर केंद्र में रख सकने वाला भंडार का पत्ता पहले खेलें। इसे बंद करके केंद्र की कोई भी मान्य चाल चुनें। तुरंत लागू होता है।'],
-  fr: ['Priorité à la réserve','Avec « Stop ! », jouez d’abord la carte de réserve si elle peut aller au centre. Désactivez cette option pour choisir librement le coup vers le centre. Effet immédiat.'],
-  ar: ['أولوية الاحتياط','عند تفعيل «توقف!» تُلعب بطاقة الاحتياط أولًا إذا كانت تناسب الوسط. عطّل الخيار لاختيار أي حركة متاحة إلى الوسط. يسري فورًا.'],
-  it: ['Priorità alla riserva','Con Stop! attivo, gioca prima dalla riserva se la carta entra in una base. Disattiva per scegliere qualsiasi mossa verso una base. Vale subito.'],
-  uk: ['Пріоритет резерву','З активним «Стоп!» першою зіграйте карту резерву, якщо вона підходить до центру. Вимкніть, щоб вибирати будь-який доступний хід до центру. Діє відразу.']
+  pl: ['Pierwszeństwo Magazynku','Przy włączonym „Stop!” karta z Magazynku ma pierwszeństwo, jeśli pasuje na środek. Po wyłączeniu wybierasz dowolne dostępne zagranie na środek.'],
+  en: ['Reserve priority','With Stop! on, play a reserve card to the center first when it fits. Turn this off to choose any available foundation move.'],
+  es: ['Prioridad de la reserva','Con «¡Alto!» activado, juega primero desde la reserva si la carta encaja en una base. Desactívalo para elegir cualquier jugada a una base.'],
+  de: ['Vorrang der Reserve','Mit „Stop!“ hat eine passende Reservekarte Vorrang. Ohne diese Option sind alle möglichen Züge zur Mitte gleichberechtigt.'],
+  'zh-Hans': ['储备堆优先','启用“停！”时，能放到中央的储备牌优先。关闭后可任选合法的中央走法。'],
+  hi: ['भंडार को प्राथमिकता','स्टॉप! चालू होने पर केंद्र में रख सकने वाला भंडार का पत्ता पहले खेलें। इसे बंद करके केंद्र की कोई भी मान्य चाल चुनें।'],
+  fr: ['Priorité à la réserve','Avec « Stop ! », jouez d’abord la carte de réserve si elle peut aller au centre. Désactivez cette option pour choisir librement le coup vers le centre.'],
+  ar: ['أولوية الاحتياط','عند تفعيل «توقف!» تُلعب بطاقة الاحتياط أولًا إذا كانت تناسب الوسط. عطّل الخيار لاختيار أي حركة متاحة إلى الوسط.'],
+  it: ['Priorità alla riserva','Con Stop! attivo, gioca prima dalla riserva se la carta entra in una base. Disattiva per scegliere qualsiasi mossa verso una base.'],
+  uk: ['Пріоритет резерву','З активним «Стоп!» першою зіграйте карту резерву, якщо вона підходить до центру. Вимкніть, щоб вибирати будь-який доступний хід до центру.']
 };
 
 const unlimitedStopStrings = {

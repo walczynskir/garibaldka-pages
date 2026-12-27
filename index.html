@@ -49,7 +49,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script defer src="vendor/games-chest-ui/game-update.js?v=1.31.0-b7191fcdcd10" data-version-url="version.json"></script>
 <script defer src="vendor/games-chest-ui/game-install.js?v=1.31.0-b7191fcdcd10"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=1.31.0-b7191fcdcd10">
-<link rel="stylesheet" href="garibaldka.css?v=1.26.0">
+<link rel="stylesheet" href="garibaldka.css?v=1.33.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=1.31.0-b7191fcdcd10">
 <link rel="stylesheet" href="vendor/games-chest-ui/level-slider.css?v=1.31.0-b7191fcdcd10">
 <link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=1.31.0-b7191fcdcd10">
@@ -129,7 +129,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.32.0</span>
+    <span id="footer-version" translate="no">v1.33.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -146,6 +146,45 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
     <div class="gc-new-game-dialog__header"><h2 id="confirm-game-title"></h2></div>
     <div class="gc-new-game-dialog__body"><p id="confirm-game-message" data-gc-dialog-description></p>
       <div id="difficulty-field"></div>
+      <div id="match-rules" class="shared-settings" hidden>
+        <strong id="settings-group-play" translate="no"></strong>
+        <div class="setting-item" id="kingsOnly-field">
+          <div class="setting-row" data-gc-info-for="kingsOnly-note">
+            <label><input type="checkbox" id="kingsOnly"><span class="setting-caption"><span id="kingsOnly-label" translate="no"></span></span></label>
+          </div>
+          <p class="setting-description" id="kingsOnly-note" translate="no" hidden></p>
+        </div>
+        <div class="setting-item" id="strict-field">
+          <div class="setting-row" data-gc-info-for="strict-note">
+            <label><input type="checkbox" id="strict"><span class="setting-caption"><span id="strict-label" translate="no"></span></span></label>
+          </div>
+          <p class="setting-description" id="strict-note" translate="no" hidden></p>
+        </div>
+        <div class="setting-item" id="reservePriority-field">
+          <div class="setting-row" data-gc-info-for="reservePriority-note">
+            <label><input type="checkbox" id="reservePriority"><span class="setting-caption"><span id="reservePriority-label" translate="no"></span></span></label>
+          </div>
+          <p class="setting-description" id="reservePriority-note" translate="no" hidden></p>
+        </div>
+        <div class="setting-item" id="falseStopPenalty-field">
+          <div class="setting-row" data-gc-info-for="falseStopPenalty-note">
+            <label><input type="checkbox" id="falseStopPenalty"><span class="setting-caption"><span id="falseStopPenalty-label" translate="no"></span></span></label>
+          </div>
+          <p class="setting-description" id="falseStopPenalty-note" translate="no" hidden></p>
+        </div>
+        <div class="setting-item" id="stopWindow-field">
+          <div class="setting-row" data-gc-info-for="stopWindow-note">
+            <span class="setting-caption" id="stopWindow-title"><span id="stopWindow-label" translate="no"></span></span>
+          </div>
+          <p class="setting-description" id="stopWindow-note" translate="no" hidden></p>
+          <div class="gc-settings-radio__options" role="radiogroup" aria-labelledby="stopWindow-title">
+            <label class="gc-new-game-dialog__option"><input type="radio" name="stopWindow" value="unlimited"><span id="stopWindow-unlimited" translate="no"></span></label>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="stopWindow" value="2000">2 s</label>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="stopWindow" value="4000">4 s</label>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="stopWindow" value="7000">7 s</label>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="gc-new-game-dialog__footer"><div class="gc-new-game-dialog__actions"><button id="confirm-game-cancel" type="button" data-gc-dialog-cancel>Anuluj</button><button id="confirm-game-accept" class="primary" value="accept"></button></div></div>
   </form>
@@ -161,55 +200,6 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
         <p id="settings-save-error-text"></p>
         <button id="settings-save-retry" type="button" class="gc-dialog-button"></button>
       </div>
-    <fieldset class="settings-section">
-      <legend id="settings-group-play" translate="no"></legend>
-      <div class="setting-item">
-        <div class="setting-row">
-          <label><input type="checkbox" id="kingsOnly"> <span class="setting-caption"><span id="kingsOnly-label" translate="no"></span><small class="setting-timing" data-setting-applies="now"></small></span></label>
-          <button class="setting-info gc-dialog-button" type="button" aria-expanded="false" aria-controls="kingsOnly-note" aria-labelledby="kingsOnly-label">ⓘ</button>
-        </div>
-        <p class="setting-description small muted" id="kingsOnly-note" translate="no" hidden></p>
-      </div>
-    </fieldset>
-    <fieldset class="settings-section">
-      <legend id="settings-group-stop" translate="no"></legend>
-      <div class="setting-item">
-        <div class="setting-row">
-          <label><input type="checkbox" id="strict"> <span class="setting-caption"><span id="strict-label" translate="no"></span><small class="setting-timing" data-setting-applies="now"></small></span></label>
-          <button class="setting-info gc-dialog-button" type="button" aria-expanded="false" aria-controls="strict-note" aria-labelledby="strict-label">ⓘ</button>
-        </div>
-        <p class="setting-description small muted" id="strict-note" translate="no" hidden></p>
-      </div>
-      <div class="setting-item">
-        <div class="setting-row">
-          <label><input type="checkbox" id="reservePriority"> <span class="setting-caption"><span id="reservePriority-label" translate="no"></span><small class="setting-timing" data-setting-applies="now"></small></span></label>
-          <button class="setting-info gc-dialog-button" type="button" aria-expanded="false" aria-controls="reservePriority-note" aria-labelledby="reservePriority-label">ⓘ</button>
-        </div>
-        <p class="setting-description small muted" id="reservePriority-note" translate="no" hidden></p>
-      </div>
-      <div class="setting-item">
-        <div class="setting-row">
-          <label for="stopWindow"><span class="setting-caption"><span id="stopWindow-label" translate="no"></span><small class="setting-timing" data-setting-applies="now"></small></span></label>
-          <button class="setting-info gc-dialog-button" type="button" aria-expanded="false" aria-controls="stopWindow-note" aria-labelledby="stopWindow-label">ⓘ</button>
-        </div>
-        <div class="setting-select">
-          <select id="stopWindow" translate="no" data-gc-radio-options>
-            <option id="stopWindow-unlimited" value="unlimited" selected>Bez limitu</option>
-            <option value="2000">2 s</option>
-            <option value="4000">4 s</option>
-            <option value="7000">7 s</option>
-          </select>
-        </div>
-        <p class="setting-description small muted" id="stopWindow-note" translate="no" hidden></p>
-      </div>
-      <div class="setting-item">
-        <div class="setting-row">
-          <label><input type="checkbox" id="falseStopPenalty"> <span class="setting-caption"><span id="falseStopPenalty-label" translate="no"></span><small class="setting-timing" data-setting-applies="now"></small></span></label>
-          <button class="setting-info gc-dialog-button" type="button" aria-expanded="false" aria-controls="falseStopPenalty-note" aria-labelledby="falseStopPenalty-label">ⓘ</button>
-        </div>
-        <p class="setting-description small muted" id="falseStopPenalty-note" translate="no" hidden></p>
-      </div>
-    </fieldset>
     <fieldset class="settings-section">
       <legend id="settings-group-controls" translate="no"></legend>
       <div class="setting-item">
@@ -305,7 +295,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script src="locales.js"></script>
 <script src="i18n.js"></script>
 <script src="engine.js?v=1.17.0"></script>
-<script src="strings.js?v=1.22.0"></script>
+<script src="strings.js?v=1.33.0"></script>
 <script src="vendor/games-chest-ui/shared-victory.js?v=1.31.0-b7191fcdcd10"></script>
 <script src="vendor/games-chest-ui/progress-overview.js?v=1.31.0-b7191fcdcd10"></script>
 <script src="progress.js?v=1.28.0"></script>
@@ -324,7 +314,7 @@ if (!new URLSearchParams(location.search).has('miniatura')) {
 <script src="vendor/games-chest-ui/help-dialog.js?v=1.31.0-b7191fcdcd10"></script>
 <script src="vendor/games-chest-ui/card-motion.js?v=1.31.0-b7191fcdcd10"></script>
 <script src="vendor/games-chest-ui/card-stack.js?v=1.31.0-b7191fcdcd10"></script>
-<script type="module" src="app.js?v=1.29.1"></script>
+<script type="module" src="app.js?v=1.33.0"></script>
 <script type="module" src="vendor/games-chest-ui/game-header.js?v=1.31.0-b7191fcdcd10"></script>
 </body>
 </html>

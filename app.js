@@ -1,6 +1,6 @@
 import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.31.0-b7191fcdcd10';
 import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.31.0-b7191fcdcd10';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.0-b7191fcdcd10';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.0-b7191fcdcd10';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
@@ -59,7 +59,10 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   let wins = read(winsKey) ?? 0;
   const savedGame = read(gameKey);
   let state = savedGame?.state ?? savedGame ?? engine.deal(prefs);
-  const activeRules = Object.fromEntries(['strict','kingsOnly','reservePriority'].map(k=>[k,state[k] ?? prefs[k]]));
+  // Earlier saves kept the timer and penalty only in the preferences.
+  const ruleKeys = ['strict', 'kingsOnly', 'reservePriority', 'falseStopPenalty', 'stopWindow'];
+  const rulesOf = options => Object.fromEntries(ruleKeys.map(name => [name, options[name]]));
+  let activeRules = rulesOf({ ...prefs, ...state, ...savedGame?.activeRules });
   const difficulties = ['easy', 'medium', 'high', 'expert'];
   if (!difficulties.includes(prefs.difficulty)) prefs.difficulty = 'medium';
   let activeDifficulty = difficulties.includes(savedGame?.activeDifficulty) ? savedGame.activeDifficulty : prefs.difficulty;
@@ -113,7 +116,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     try {
       if (backupRecoveryFailed) throw Error('Recovery required');
       localStorage.setItem('garibaldka.unlocks.v1', JSON.stringify(earnedThemes()));
-      localStorage.setItem(gameKey, JSON.stringify({ state, history, future, rewarded, lastWinner, gameId, started, pendingResult, activeDifficulty }));
+      localStorage.setItem(gameKey, JSON.stringify({ state, history, future, rewarded, lastWinner, gameId, started, pendingResult, activeDifficulty, activeRules }));
       localStorage.setItem(prefsKey, JSON.stringify(prefs));
       localStorage.setItem(winsKey, JSON.stringify(wins));
       saved = true;
@@ -293,7 +296,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
 
   const opensStopWindow = action => action?.type === 'move' && ['rows', 'reserve'].includes(action.to.group);
 
-  const waitsForContinue = () => prefs.stopWindow === 'unlimited';
+  const waitsForContinue = () => activeRules.stopWindow === 'unlimited';
   const canChallengeComputerMove = action => state.strict && opensStopWindow(action);
   const reviewsComputerMove = action => canChallengeComputerMove(action) ||
     (waitsForContinue() && (action?.type === 'move' ||
@@ -308,8 +311,8 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     if (!stopReady || state.turn !== computer || !canChallengeComputerMove(state.pending?.action)) return;
     if (!state.pending.required.length) {
       update(() => {
-        if (prefs.falseStopPenalty) state.skipHumanTurn = true;
-        state.falseStop = prefs.falseStopPenalty ? 'penalty' : 'valid';
+        if (activeRules.falseStopPenalty) state.skipHumanTurn = true;
+        state.falseStop = activeRules.falseStopPenalty ? 'penalty' : 'valid';
         return applyAction(state.pending.action, () => engine.resolveChallenge(state, human), undefined, true);
       }, { record: true });
       return;
@@ -347,7 +350,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
         }
         const proceed = cardAt('allow');
         if (proceed) proceed.disabled = false;
-        if (!waitsForContinue()) computerTimer = setTimeout(acceptComputerMove, Number(prefs.stopWindow));
+        if (!waitsForContinue()) computerTimer = setTimeout(acceptComputerMove, Number(activeRules.stopWindow));
       }
       return;
     }
@@ -727,7 +730,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       wins = merged.wins;
       unlockedThemes = merged.unlockedThemes;
       for (const name of Object.keys(backupSchema.options)) {
-        if (name === 'difficulty') continue;
+        if (name === 'difficulty' || ruleKeys.includes(name)) continue;
         const control = get(name);
         if (control.type === 'checkbox') control.checked = prefs[name];
         else control.value = prefs[name];
@@ -805,7 +808,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   function render() {
     renderProgressBar();
     const groups = settingsGroupStrings[prefs.language] ?? settingsGroupStrings.en;
-    for (const [group, title] of Object.entries(groups)) get('settings-group-' + group).textContent = title;
+    for (const group of ['play', 'controls', 'display']) get('settings-group-' + group).textContent = groups[group];
     motion.cancel();
     const [deckLabel, deckNote] = deckBackStrings[prefs.language] ?? deckBackStrings.en;
     get('distinguishDecks-label').textContent = deckLabel;
@@ -875,10 +878,6 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     const [priorityLabel, priorityNote] = reservePriorityStrings[prefs.language] ?? reservePriorityStrings.en;
     get('reservePriority-label').textContent = priorityLabel;
     get('reservePriority-note').textContent = priorityNote;
-    get('reservePriority').disabled = !prefs.strict;
-    get('strict-note').textContent += ' ' + immediateRuleLabels[prefs.language];
-    get('kingsOnly-note').textContent += ' ' + immediateRuleLabels[prefs.language];
-
     const full = document.body.classList.contains('table-only');
     get('fullscreen').setAttribute('aria-pressed', full);
     get('fullscreen').setAttribute('aria-label', label(full ? 19 : 18));
@@ -890,7 +889,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     setToolbarLabel(get('settings-button'), tr('Settings'));
     updateNewGame({
       label: newGameLabel(),
-      optionsLabel: [newGameLabel(), levels[0]].join(' · '),
+      optionsLabel: [newGameLabel(), groups.play].join(' · '),
       confirmStart: started && !finished()
     });
     renderHelp({ heading: helpLabel, closeLabel: tr('Close') });
@@ -934,27 +933,14 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   if (locked(prefs.theme) || !Object.hasOwn(themes, prefs.theme)) prefs.theme = 'classic';
   const updateThemeTrigger = GamesChestThemeGallery.mountTrigger(get('theme'), { dialog: get('theme-gallery'), open: openGallery });
 
-  for (const name of ['language','large','strict','kingsOnly','showUndo','showCounts','showMoveLog','animationSpeed','showTargets','lockDrawn','distinguishDecks','stopWindow','falseStopPenalty','reservePriority']) {
+  for (const name of ['language','large','showUndo','showCounts','showMoveLog','animationSpeed','showTargets','lockDrawn','distinguishDecks']) {
     const node = get(name);
     const checkbox = node.type === 'checkbox';
     if (checkbox) node.checked = prefs[name];
     else node.value = prefs[name];
     node.onchange = () => {
       prefs[name] = checkbox ? node.checked : node.value;
-      if (Object.hasOwn(activeRules,name)) activeRules[name]=prefs[name];
-      if (name === 'animationSpeed' || name === 'stopWindow') scheduleComputer();
-      if (name === 'strict' || name === 'reservePriority') {
-        update(applyStopPreference);
-        return;
-      }
-      if (name === 'kingsOnly') {
-        update(() => {
-          const wasWaiting = waitingForStopAcknowledgment() && state.turn === human;
-          engine.setKingsOnly(state, activeRules.kingsOnly);
-          if (wasWaiting && !state.pending) delete state.stopBy;
-        });
-        return;
-      }
+      if (name === 'animationSpeed') scheduleComputer();
       save();
       render();
     };
@@ -986,27 +972,49 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
     return GaribaldkaProgress.paintStats(prefs.language, statisticsReset.records(Object.entries(results)).map(([, result]) => result).sort((a, b) => a.endedAt - b.endedAt));
   }
 
-  function startNewGame(difficulty = prefs.difficulty) {
-    if (pendingResult && !recordResult(pendingResult)) {
+  function startNewGame(next = prefs) {
+    const nextWinner = engine.resultWinner(state) ?? lastWinner;
+    const nextState = engine.deal({ ...next, lastWinner: nextWinner });
+    const nextId = newGameId();
+    const nextRules = rulesOf(next);
+    // Keep the previous hand and defaults if either write or settlement fails.
+    try {
+      if (backupRecoveryFailed) throw Error('Recovery required');
+      const previous = localStorage.getItem(gameKey);
+      const oldPrefs = localStorage.getItem(prefsKey);
+      localStorage.setItem(gameKey, JSON.stringify({
+        state: nextState, history: [], future: [], rewarded: false, lastWinner: nextWinner,
+        gameId: nextId, started: false, pendingResult: null, activeDifficulty: next.difficulty, activeRules: nextRules
+      }));
+      try {
+        localStorage.setItem(prefsKey, JSON.stringify(next));
+        if (pendingResult && !recordResult(pendingResult)) throw Error('Result not saved');
+        if (started && !finished() && !recordResult('loss', 'replaced')) throw Error('Result not saved');
+      } catch (error) {
+        if (previous === null) localStorage.removeItem(gameKey);
+        else localStorage.setItem(gameKey, previous);
+        if (oldPrefs === null) localStorage.removeItem(prefsKey);
+        else localStorage.setItem(prefsKey, oldPrefs);
+        throw error;
+      }
+    } catch {
+      saved = false;
       render();
+      scheduleComputer();
       return;
     }
-    if (started && !finished() && !recordResult('loss', 'replaced')) {
-      render();
-      return;
-    }
-    activeDifficulty = difficulty;
-    prefs.difficulty = difficulty;
-    for(const name of Object.keys(activeRules)) activeRules[name]=prefs[name];
+    activeDifficulty = next.difficulty;
+    activeRules = nextRules;
+    Object.assign(prefs, next);
     started = false;
     pendingResult = null;
-    gameId = newGameId();
+    gameId = nextId;
     GameVictory(false);
     history.length = 0;
     future.length = 0;
     rewarded = false;
-    lastWinner = engine.resultWinner(state) ?? lastWinner;
-    update(() => { state = engine.deal({ ...prefs, lastWinner }); }, { mode: 'deal' });
+    lastWinner = nextWinner;
+    update(() => { state = nextState; }, { mode: 'deal' });
   }
 
   const replacementWarning = {
@@ -1024,13 +1032,29 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
   const difficultySlider = GamesChestLevelSlider.mount(get('difficulty-field'), { id: 'difficulty' });
   const confirmation = get('confirm-game');
   const showConfirmation = GamesChestNewGameDialog.mount(confirmation, { sharedWindow: true });
+  const stopWindow = confirmation.querySelector('form').elements.stopWindow;
+  bindSettingsInfo(confirmation);
+  function showStopRules() {
+    // The unlimited review mode also pauses ordinary moves without Stop!
+    for (const name of ['reservePriority', 'falseStopPenalty']) {
+      get(name + '-field').hidden = !get('strict').checked;
+    }
+  }
+  get('strict').onchange = showStopRules;
+
   function confirmGameAction(action, opener) {
     const settlement = action === 'settle' ? engine.settlementAvailability(state) : null;
     const texts = settlementLabels();
     get('confirm-game-title').textContent = settlement ? texts[settlement === 'computer' ? 1 : 0] : newGameLabel();
     const configure = action === 'configure';
     get('difficulty-field').hidden = !configure;
+    get('match-rules').hidden = !configure;
     if (configure) {
+      for (const name of ruleKeys) {
+        if (name !== 'stopWindow') get(name).checked = prefs[name];
+      }
+      stopWindow.value = prefs.stopWindow;
+      showStopRules();
       const levels = difficultyStrings[prefs.language] ?? difficultyStrings.en;
       difficultySlider.set({
         label: levels[0], help: levels[1], value: prefs.difficulty,
@@ -1063,7 +1087,15 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
       update(() => engine.proposeSettlement(state), { record: true });
       get('turn-status').focus({ preventScroll: true });
     } else {
-      startNewGame(action === 'configure' ? difficultySlider.value : prefs.difficulty);
+      const next = { ...prefs };
+      if (action === 'configure') {
+        next.difficulty = difficultySlider.value;
+        next.stopWindow = stopWindow.value;
+        for (const name of ruleKeys) {
+          if (name !== 'stopWindow' && !get(name + '-field').hidden) next[name] = get(name).checked;
+        }
+      }
+      startNewGame(next);
     }
   };
   get('contrast').onclick = () => { prefs.contrast = !prefs.contrast; save(); render(); };
