@@ -1,6 +1,6 @@
-import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.34.0-93d401e7d39b';
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.34.0-93d401e7d39b';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.34.0-93d401e7d39b';
+import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.35.0-2e72a23fcfcb';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.35.0-2e72a23fcfcb';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.35.0-2e72a23fcfcb';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
