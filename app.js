@@ -1,6 +1,6 @@
-import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.38.0-8b713c00dcc4';
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.38.0-8b713c00dcc4';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.38.0-8b713c00dcc4';
+import { renderCardPilePreview } from './vendor/games-chest-ui/card-pile.js?v=1.47.0-f63d7ffc3d5a';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.47.0-f63d7ffc3d5a';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.47.0-f63d7ffc3d5a';
 (() => {
   const boardView = GamesChestSolitaireBoard;
   let backupRecoveryFailed = false;
@@ -173,6 +173,9 @@ import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/s
     }
     if (!previouslyFinished && finished() && !state.abandoned) {
       pendingResult = winner === human ? 'win' : winner === computer ? 'loss' : 'draw';
+      if (mode !== 'undo' && mode !== 'redo') {
+        window.GamesChestCoins?.submit(openingState ? JSON.stringify(openingState) : gameId, {result:'natural',won:winner===human});
+      }
     }
     save();
     if (saved && pendingResult && recordResult(pendingResult)) {
@@ -1164,4 +1167,16 @@ import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/s
   if (!savedGame) engine.setKingsOnly(state, activeRules.kingsOnly);
   if (savedGame) update(() => {});
   else update(applyStopPreference);
+
+  window.GamesChestCoins?.configure({
+    sky:()=>({available:!locked('starry-sky'),reward:{goal:rewards['starry-sky'],count:wins,description:winsLabels[prefs.language]}}),
+    saved:()=>read('garibaldka.unlocks.v1')?.includes('starry-sky') || Number(read(winsKey))>=rewards['starry-sky'],
+    grant() {
+      if (locked('starry-sky')) {
+        unlockedThemes = [...new Set([...unlockedThemes, ...(read('garibaldka.unlocks.v1')??[]), 'starry-sky'])];
+        try { localStorage.setItem('garibaldka.unlocks.v1', JSON.stringify(unlockedThemes)); } catch {}
+      }
+    },
+    use:()=>applyTheme('starry-sky')
+  });
 })();
